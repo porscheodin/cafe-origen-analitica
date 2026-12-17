@@ -34,6 +34,8 @@ Para observar el tiempo de búsqueda de clientes recurrentes:
 node src/medirRecurrentes.js
 ```
 
+El informe [RENDIMIENTO.md](./RENDIMIENTO.md) resume las complejidades, mediciones con 10.000 ventas, proyecciones para un millón de ventas, riesgos y una propuesta de optimización.
+
 ## Preguntas que responde
 
 - ¿Cuánto se vendió y cuántas unidades se vendieron en total?

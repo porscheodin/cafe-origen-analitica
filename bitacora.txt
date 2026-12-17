@@ -380,3 +380,9 @@ Se considera n la cantidad de ventas y se asume que las etiquetas de texto tiene
 
 `ventasPorCiudad` delega en la versión de una pasada, que se deja como cálculo principal: ambas versiones toman O(n) tiempo, pero la pasada única usa O(1) espacio auxiliar y no crea arreglos intermedios. Se conserva la versión encadenada como comparación didáctica.
 
+======================================================================
+VERSIÓN v0.2: INFORME DE RENDIMIENTO
+======================================================================
+
+Se añadió `RENDIMIENTO.md` en la raíz del proyecto con las complejidades de las funciones del motor, una medición con 10.000 ventas, proyecciones para 1.000.000, riesgos y un plan de optimización para `clientesRecurrentes`. Las proyecciones son estimaciones, no mediciones ejecutadas, y dependen del catálogo y del entorno descritos en el informe.
+

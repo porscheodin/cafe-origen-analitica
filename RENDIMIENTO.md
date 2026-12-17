@@ -1,0 +1,92 @@
+# Rendimiento del motor de analítica
+
+## Alcance de las mediciones
+
+Los tiempos se midieron en una sola ejecución de cada función con el mismo arreglo de 10.000 ventas, generado por `generarVentas(10000)`. Los tiempos son orientativos: pueden cambiar según el equipo, la carga y los datos aleatorios. Las funciones instrumentadas reportan conteos exactos según sus contadores; ese conteo no incluye el control interno del ciclo ni operaciones aritméticas.
+
+Para la proyección se supone el mismo catálogo fijo del generador (cuatro ciudades y cinco productos), salvo donde se indica el peor caso. Se extrapola linealmente multiplicando el tiempo de n=10.000 por 100 para funciones O(n), y cuadráticamente por 10.000 para funciones O(n²). No se ejecutó el caso de un millón de ventas.
+
+## Funciones del motor
+
+`n` es el número de ventas, `m` el número de coincidencias, `p` el número de productos distintos y `k` el largo de una cadena.
+
+| Función | Qué hace | Complejidad temporal | Complejidad espacial | Justificación | Operaciones/tiempo con 10.000 ventas |
+|---|---|---:|---:|---|---:|
+| `valorVenta` | Multiplica cantidad por precio para una venta. | O(1) | O(1) | Un número fijo de accesos y una multiplicación. | 10.000 llamadas: 0,562 ms |
+| `totalVendido` | Suma el valor de todas las ventas. | O(n) | O(1) | Un recorrido y un acumulador. | 10.000 visitas: 1,318 ms |
+| `unidadesVendidas` | Suma las cantidades. | O(n) | O(1) | Un recorrido y un acumulador. | 10.000 visitas: 0,487 ms |
+| `ventaMayor` | Devuelve el registro de mayor valor. | O(n) | O(1) | Compara cada venta contra el máximo guardado. | 10.000 visitas: 0,754 ms |
+| `ticketPromedio` | Divide el valor total entre las ventas con cantidad positiva. | O(n) | O(1) | Un recorrido, total y conteo. | 10.000 visitas: 1,078 ms |
+| `normalizarTexto` | Quita espacios externos y convierte el texto a minúsculas. | O(k) | O(k) | `trim`/`toLowerCase` procesan la cadena; k está acotado para nombres del catálogo. | 10.000 ciudades normalizadas: 0,806 ms (cuerpo de la función) |
+| `ventasPorCiudad` | Devuelve el total de una ciudad; delega en la pasada única. | O(n) | O(1) | Revisa todas las ventas y conserva solo un acumulador. | 10.000 ventas: 0,301 ms |
+| `totalCiudadUnaPasada` | Calcula el total de una ciudad con `for...of`. | O(n) | O(1) | Un recorrido, ciudad buscada y total; no crea arreglos. | 10.000 visitas: 0,366 ms |
+| `totalCiudadCadena` | Calcula el total con `map`, `filter`, `map` y `reduce`. | O(n) | O(n) | Hasta cuatro recorridos lineales; tres arreglos intermedios. El segundo `map` y `reduce` recorren m coincidencias. | 10.000 ventas: 1,187 ms |
+| `totalVendidoM` | Suma valores con `reduce`. | O(n) | O(1) | `reduce` conserva un único acumulador escalar. | 10.000 visitas: 0,235 ms |
+| `unidadesVendidasM` | Suma cantidades con `reduce`. | O(n) | O(1) | `reduce` conserva un único acumulador escalar. | 10.000 visitas: 0,139 ms |
+| `ventasPorCiudadM` | Filtra una ciudad y suma el valor de sus ventas. | O(n) | O(n) | Recorre para filtrar y luego suma m coincidencias; `filter` crea un arreglo. | 10.000 ventas: 0,484 ms |
+| `ventasDelDia` | Devuelve las ventas de una fecha. | O(n) | O(n) | Revisa todos los registros y crea el arreglo de resultados. | 10.000 ventas: 0,196 ms |
+| `totalVendidoInstrumentado` | Suma ventas y cuenta visitas. | O(n) | O(1) | Un recorrido y estado escalar; se excluye el contador recibido. | 10.000 operaciones (10.000 visitas): 0,417 ms |
+| `ventaMayorInstrumentada` | Busca la venta mayor y cuenta visitas/comparaciones. | O(n) | O(1) | Un recorrido; se excluye el contador recibido. | 29.999 operaciones (10.000 visitas, 19.999 comparaciones): 0,598 ms |
+| `totalPorCiudadInstrumentado` | Agrupa ingresos por ciudad y cuenta operaciones. | O(n) | O(c) | Un recorrido y un objeto con hasta c ciudades; se excluye el contador recibido. | 30.000 operaciones (10.000 visitas, 20.000 comparaciones): 1,359 ms |
+| `totalPorCiudad` | Agrupa el valor vendido por ciudad. | O(n) | O(c) | Un recorrido y un objeto con c ciudades distintas. | 10.000 visitas: 1,048 ms |
+| `unidadesPorProducto` | Agrupa unidades vendidas por producto. | O(n) | O(p) | Un recorrido y un objeto con p productos distintos. | 10.000 visitas: 1,240 ms |
+| `primeraVenta` | Devuelve el primer registro del arreglo. | O(1) | O(1) | Acceso directo al índice cero. | 1 acceso: 0,049 ms |
+| `primeraVentaInstrumentada` | Devuelve la primera venta y cuenta operaciones. | O(1) | O(1) | Comprobación y acceso directo; se excluye el contador recibido. | 2 operaciones (1 visita, 1 comparación): 0,059 ms |
+| `clientesRecurrentes` | Busca qué clientes aparecen en más de una venta. | O(n²) | O(n) | Hace un `filter` de n ventas por cada venta y puede recorrer `recurrentes` con `includes`; almacena resultados y temporales lineales. | 10.000 ventas: 749,041 ms |
+| `topProductosPorValor` | Agrupa ingresos por producto, ordena y devuelve los primeros k. | O(n + p log p) | O(n) | Filtra y agrupa; después ordena p grupos. Con el catálogo fijo actual p≤5, el tiempo es O(n); si p puede crecer hasta n, es O(n log n). | 10.000 ventas, 5 productos: 1,316 ms |
+
+En las funciones instrumentadas, c representa ciudades distintas (c≤n). El espacio del contador pasado por argumento pertenece a quien llama y no se suma al espacio auxiliar de la función.
+
+## Proyección
+
+Estimación para procesar 1.000.000 de ventas, calculada a partir de las mediciones anteriores. Para las funciones O(1), el tiempo se mantiene aproximadamente constante. Para `clientesRecurrentes`, se multiplica el tiempo observado por (1.000.000 / 10.000)². Estas cifras no incluyen generar el millón de registros; el reporte completo tampoco incluye el costo de imprimir una salida extensa.
+
+| Función / sección del reporte | Proyección para 1.000.000 | Supuesto |
+|---|---:|---|
+| `valorVenta` (1.000.000 llamadas) | 56,2 ms | 100× el tiempo de 10.000 llamadas. |
+| `totalVendido` | 131,8 ms | O(n), 100×. |
+| `unidadesVendidas` | 48,7 ms | O(n), 100×. |
+| `ventaMayor` | 75,4 ms | O(n), 100×. |
+| `ticketPromedio` | 107,8 ms | O(n), 100×. |
+| `normalizarTexto` (1.000.000 cadenas cortas) | 80,6 ms | 100× las 10.000 llamadas equivalentes. |
+| `ventasPorCiudad` | 30,1 ms | O(n), 100×. |
+| `totalCiudadUnaPasada` | 36,6 ms | O(n), 100×. |
+| `totalCiudadCadena` | 118,7 ms | O(n), 100×; requiere memoria para arreglos intermedios grandes. |
+| `totalVendidoM` | 23,5 ms | O(n), 100×. |
+| `unidadesVendidasM` | 13,9 ms | O(n), 100×. |
+| `ventasPorCiudadM` | 48,4 ms | O(n), 100×, además de su arreglo temporal. |
+| `ventasDelDia` | 19,6 ms | O(n), 100×, además del arreglo resultado. |
+| `totalVendidoInstrumentado` | 41,7 ms | O(n), 100×. |
+| `ventaMayorInstrumentada` | 59,8 ms | O(n), 100×. |
+| `totalPorCiudadInstrumentado` | 135,9 ms | O(n), 100×; cuatro ciudades del generador. |
+| `totalPorCiudad` | 104,8 ms | O(n), 100×; cuatro ciudades del generador. |
+| `unidadesPorProducto` | 124,0 ms | O(n), 100×; cinco productos del generador. |
+| `primeraVenta` | ≈0,05 ms | O(1), no crece con n. |
+| `primeraVentaInstrumentada` | ≈0,06 ms | O(1), no crece con n. |
+| `clientesRecurrentes` | ≈7.490 s (2 h 5 min) | O(n²), 10.000×; estimación sensible a los datos y al equipo. |
+| `topProductosPorValor` | ≈131,6 ms | 100× si se mantiene el catálogo de cinco productos. Si p crece con n, puede acercarse a 197 ms por el ordenamiento O(n log n). |
+| Reporte general completo | ≈1,05 s de cálculo | Suma aproximada de sus métricas con el generador y catálogo actuales; excluye generación e impresión. |
+
+El reporte general estima: venta mayor, total, unidades y promedio; agrupaciones por ciudad y producto; top 3; y dos resúmenes diarios. Con un millón de ventas, el caso es viable en estas funciones lineales, pero no se recomienda calcular clientes recurrentes con el algoritmo actual.
+
+## Riesgos
+
+Ordenados de mayor a menor riesgo para conjuntos grandes:
+
+1. **`clientesRecurrentes` — muy alto.** Su tiempo cuadrático pasa de unos 0,75 s con 10.000 ventas a una proyección cercana a dos horas con un millón. Tanto el `filter` por cada venta como `includes` pueden volver a recorrer colecciones.
+2. **`totalCiudadCadena` — alto en memoria.** El tiempo sigue siendo lineal, pero crea tres arreglos intermedios que pueden acercarse al tamaño de la entrada, elevando asignaciones y presión sobre el recolector de basura.
+3. **`ventasPorCiudadM` y `ventasDelDia` — medio.** Son lineales, pero materializan arreglos de resultados de hasta n elementos.
+4. **`topProductosPorValor` — medio, condicionado al catálogo.** Con los cinco productos fijos, el costo es lineal. Si los productos distintos aumentan junto con n, el ordenamiento puede pasar a O(n log n), además del espacio para grupos y arreglos.
+5. **`totalPorCiudad`, `totalPorCiudadInstrumentado` y `unidadesPorProducto` — bajo a medio.** El tiempo es lineal y el espacio depende de la cantidad de claves distintas. Hoy los catálogos mantienen ese número pequeño.
+6. **El resto de las funciones — bajo.** Recorren una vez (O(n)) con espacio auxiliar constante, o acceden al primer registro en O(1). El factor constante de varias pasadas no cambia la clase de complejidad.
+
+El criterio combina la tasa de crecimiento temporal, el tiempo medido/proyectado y la memoria auxiliar que puede crecer con n; no compara solamente milisegundos de una ejecución.
+
+## Plan de optimización
+
+La función de mayor riesgo es `clientesRecurrentes`.
+
+- **Trabajo repetido:** para cada venta vuelve a filtrar todas las ventas para contar cuántas veces aparece el cliente. También consulta `recurrentes.includes` para evitar repetir clientes en el resultado.
+- **Información reutilizable:** en una primera pasada se puede guardar en un `Map` el conteo de compras por cliente. En una segunda pasada se puede consultar ese conteo y usar un `Set` para no agregar dos veces un cliente recurrente, manteniendo el orden de primera aparición.
+- **Resultado esperado:** reducir el tiempo de O(n²) a O(n), usando O(n) espacio adicional para frecuencias y clientes ya agregados.
+- **Alcance:** es una propuesta para el siguiente cambio; esta versión solo documenta la mejora y no modifica la implementación.
