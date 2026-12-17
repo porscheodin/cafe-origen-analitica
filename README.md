@@ -20,6 +20,14 @@ node src/verificar.js
 
 Cada verificación debe terminar en `OK`.
 
+Para generar datos de prueba y comparar el crecimiento de las operaciones:
+
+```bash
+node src/medir.js
+```
+
+El generador produce ventas aleatorias con productos y ciudades del conjunto definido en el proyecto.
+
 ## Preguntas que responde
 
 - ¿Cuánto se vendió y cuántas unidades se vendieron en total?
@@ -28,3 +36,4 @@ Cada verificación debe terminar en `OK`.
 - ¿Cuántas unidades se vendieron por producto?
 - ¿Qué tres productos generaron más dinero?
 - ¿Qué ventas y qué total corresponden a una fecha, incluso si ese día no hubo ventas?
+- ¿Cómo crece el trabajo de los indicadores cuando aumenta el número de ventas?

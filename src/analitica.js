@@ -87,6 +87,38 @@ function ventasDelDia(ventas, fecha) {
   return ventas.filter((venta) => venta.fecha === fecha);
 }
 
+function totalVendidoInstrumentado(ventas, contador) {
+  let total = 0;
+
+  for (const venta of ventas) {
+    contador.visitas += 1;
+    total += valorVenta(venta);
+  }
+
+  return total;
+}
+
+function ventaMayorInstrumentada(ventas, contador) {
+  let mayor = null;
+
+  for (const venta of ventas) {
+    contador.visitas += 1;
+    contador.comparaciones += 1;
+
+    if (mayor === null) {
+      mayor = venta;
+      continue;
+    }
+
+    contador.comparaciones += 1;
+    if (valorVenta(venta) > valorVenta(mayor)) {
+      mayor = venta;
+    }
+  }
+
+  return mayor;
+}
+
 function totalPorCiudad(ventas) {
   const totales = {};
 
@@ -94,6 +126,28 @@ function totalPorCiudad(ventas) {
     if (venta.cantidad > 0) {
       const ciudad = normalizarTexto(venta.ciudad);
       totales[ciudad] = (totales[ciudad] ?? 0) + valorVenta(venta);
+    }
+  }
+
+  return totales;
+}
+
+function totalPorCiudadInstrumentado(ventas, contador) {
+  const totales = {};
+
+  for (const venta of ventas) {
+    contador.visitas += 1;
+    contador.comparaciones += 1;
+
+    if (venta.cantidad > 0) {
+      const ciudad = normalizarTexto(venta.ciudad);
+      contador.comparaciones += 1;
+
+      if (Object.hasOwn(totales, ciudad)) {
+        totales[ciudad] += valorVenta(venta);
+      } else {
+        totales[ciudad] = valorVenta(venta);
+      }
     }
   }
 
@@ -111,6 +165,21 @@ function unidadesPorProducto(ventas) {
   }
 
   return unidades;
+}
+
+function primeraVenta(ventas) {
+  return ventas[0];
+}
+
+function primeraVentaInstrumentada(ventas, contador) {
+  contador.comparaciones += 1;
+
+  if (ventas.length === 0) {
+    return undefined;
+  }
+
+  contador.visitas += 1;
+  return primeraVenta(ventas);
 }
 
 function topProductosPorValor(ventas, k) {
@@ -139,9 +208,14 @@ module.exports = {
   unidadesVendidasM,
   ventasPorCiudadM,
   ventasDelDia,
+  totalVendidoInstrumentado,
+  ventaMayorInstrumentada,
+  totalPorCiudadInstrumentado,
   totalPorCiudad,
   unidadesPorProducto,
-  topProductosPorValor
+  topProductosPorValor,
+  primeraVenta,
+  primeraVentaInstrumentada
 };
 
 if (require.main === module) {
