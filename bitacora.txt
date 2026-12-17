@@ -150,3 +150,63 @@ Valor inicial: ventasCiudad = 0
 - Resultado programa: $356,000.
 - Conclusión: Coincide exactamente.
 
+======================================================================
+PLAN DE INDICADORES PENDIENTES
+======================================================================
+
+4. Indicador: Venta de mayor valor
+   - recorrer: El arreglo `ventas`.
+   - aplicar: Si todavía no hay una venta mayor guardada, o si el valor de la venta actual supera el valor guardado.
+   - acumular: Guardar el registro completo de la venta actual, usando `valorVenta(venta)` para comparar.
+   - valor inicial: `mayor = null`.
+   - resultado sin registros: Retornar `null`.
+
+5. Indicador: Ticket promedio
+   - recorrer: El arreglo `ventas`.
+   - aplicar: Contar únicamente las ventas cuya cantidad sea mayor que 0.
+   - acumular: Sumar `valorVenta(venta)` y aumentar el conteo de ventas válidas.
+   - valores iniciales: `total = 0` y `ventasValidas = 0`.
+   - resultado: Dividir el total entre las ventas válidas; si el conteo es 0, retornar 0.
+
+`valorVenta(venta)` es el cálculo reutilizable de cantidad por precio. Las funciones que acumulan dinero lo usan; `unidadesVendidas` suma cantidades porque su resultado son unidades, no dinero.
+
+======================================================================
+PRUEBAS DE LAS FUNCIONES
+======================================================================
+
+Se probaron las funciones con las 12 ventas, con un arreglo que contiene el registro id 1 y con un arreglo vacío:
+
+| Función | Arreglo completo | Un elemento (id 1) | Arreglo vacío |
+|---|---:|---:|---:|
+| `totalVendido` | 985000 | 84000 | 0 |
+| `unidadesVendidas` | 21 | 2 | 0 |
+| `ventaMayor` | Registro id 10 | Registro id 1 | `null` |
+| `ticketPromedio` | 89545.45454545454 | 84000 | 0 |
+| `ventasPorCiudad` (Medellín) | 356000 | 84000 | 0 |
+
+`valorVenta` recibe una venta individual, así que se probó con el registro id 1 (84000) y el id 8 (0), no con un arreglo vacío. También se probó `ticketPromedio` con un arreglo que solo contiene el id 8; devuelve 0 porque no hay ventas válidas.
+
+======================================================================
+TRAZA MANUAL: TICKET PROMEDIO
+======================================================================
+
+Objetivo: sumar el valor de las ventas con cantidad mayor que 0 y dividirlo entre el número de ventas válidas.
+Valores iniciales: `total = 0`, `ventasValidas = 0`.
+
+| id | cantidad > 0 | Valor de la venta | Total acumulado | Ventas válidas |
+|---:|:---:|---:|---:|---:|
+| 1 | Sí | 84000 | 84000 | 1 |
+| 2 | Sí | 26000 | 110000 | 2 |
+| 3 | Sí | 95000 | 205000 | 3 |
+| 4 | Sí | 42000 | 247000 | 4 |
+| 5 | Sí | 135000 | 382000 | 5 |
+| 6 | Sí | 52000 | 434000 | 6 |
+| 7 | Sí | 120000 | 554000 | 7 |
+| 8 | No | 0 | 554000 | 7 |
+| 9 | Sí | 90000 | 644000 | 8 |
+| 10 | Sí | 168000 | 812000 | 9 |
+| 11 | Sí | 95000 | 907000 | 10 |
+| 12 | Sí | 78000 | 985000 | 11 |
+
+Resultado manual: 985000 / 11 = 89545.45454545454 aproximadamente. El programa devuelve el mismo resultado. La traza de ventas por ciudad ya documentada arriba también coincide con el programa: 356000 para Medellín, incluso buscando `"  MEDELLÍN  "`.
+
