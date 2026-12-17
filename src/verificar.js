@@ -5,7 +5,10 @@ const {
   ventasPorCiudad,
   totalVendidoM,
   unidadesVendidasM,
-  ventasPorCiudadM
+  ventasPorCiudadM,
+  totalPorCiudad,
+  ticketPromedio,
+  ventasDelDia
 } = require("./analitica.js");
 
 const ciudad = "  MEDELLÍN  ";
@@ -19,7 +22,34 @@ const comparaciones = [
   ]
 ];
 
-for (const [indicador, resultadoCiclo, resultadoMetodos] of comparaciones) {
-  const estado = resultadoCiclo === resultadoMetodos ? "OK" : "DIFERENTE";
-  console.log(`${indicador}: ${estado}`);
+function mostrarResultado(nombre, coincide) {
+  const estado = coincide ? "OK" : "DIFERENTE";
+  console.log(`${nombre}: ${estado}`);
+
+  if (!coincide) {
+    process.exitCode = 1;
+  }
 }
+
+for (const [indicador, resultadoCiclo, resultadoMetodos] of comparaciones) {
+  mostrarResultado(indicador, resultadoCiclo === resultadoMetodos);
+}
+
+const ventasBogota = [
+  { ciudad: "Bogotá", cantidad: 1, precio: 1000 },
+  { ciudad: "Bogotá ", cantidad: 2, precio: 500 }
+];
+const totalesBogota = totalPorCiudad(ventasBogota);
+mostrarResultado(
+  "Error Bogotá duplicada",
+  Object.keys(totalesBogota).length === 1 && totalesBogota["bogotá"] === 2000
+);
+
+const ventasDiaVacio = ventasDelDia(ventas, "2026-09-07");
+const promedioDiaVacio = ticketPromedio(ventasDiaVacio);
+mostrarResultado(
+  "Error ticket NaN sin ventas",
+  ventasDiaVacio.length === 0 &&
+    promedioDiaVacio === 0 &&
+    !Number.isNaN(promedioDiaVacio)
+);

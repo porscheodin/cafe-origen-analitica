@@ -154,7 +154,7 @@ Valor inicial: ventasCiudad = 0
 RETO: MÉTODOS DE ARREGLO Y AGRUPACIONES
 ======================================================================
 
-Se normalizan las claves quitando espacios sobrantes, convirtiendo a minúsculas y removiendo tildes. Así, `"Bogotá"` y `"Bogotá "` quedan bajo la misma clave `bogota`. Los nombres de producto también se normalizan para no dividir un grupo por diferencias de mayúsculas.
+Se normalizan las claves quitando espacios sobrantes y convirtiendo a minúsculas. Se conservan las tildes, por lo que `"Bogotá"` y `"Bogotá "` quedan bajo la misma clave `bogotá`. Los nombres de producto también se normalizan para no dividir un grupo por diferencias de mayúsculas.
 
 | Función | ¿Qué recorro? | ¿Qué filtro? | ¿Qué transformo? | ¿Qué acumulo? / ¿Cómo agrupo? |
 |---|---|---|---|---|
@@ -168,12 +168,41 @@ Se normalizan las claves quitando espacios sobrantes, convirtiendo a minúsculas
 
 Resultados de referencia:
 
-- `totalPorCiudad(ventas)`: `{ medellin: 356000, bogota: 276000, cali: 185000, pereira: 168000 }`.
-- `unidadesPorProducto(ventas)`: `origen huila 500 g: 7`, `origen narino 250 g: 6`, `prensa francesa: 2`, `origen sierra 500 g: 5`, `molino manual: 1`.
+- `totalPorCiudad(ventas)`: `{ medellín: 356000, bogotá: 276000, cali: 185000, pereira: 168000 }`.
+- `unidadesPorProducto(ventas)`: `origen huila 500 g: 7`, `origen nariño 250 g: 6`, `prensa francesa: 2`, `origen sierra 500 g: 5`, `molino manual: 1`.
 - `topProductosPorValor(ventas, 3)`: Huila `294000`, Sierra `225000`, Prensa francesa `190000`, en ese orden.
 - Con arreglo vacío, los dos agrupamientos devuelven `{}` y el top devuelve `[]`.
 
 El verificador compara el total vendido, las unidades vendidas y las ventas de Medellín. Se ejecuta con `node src/verificar.js`; cada línea debe mostrar `OK`.
+
+======================================================================
+RETO: REPORTE Y VENTAS POR DÍA
+======================================================================
+
+- `ventasDelDia(ventas, fecha)` recorre las ventas y filtra por coincidencia exacta de fecha. Devuelve los registros coincidentes, o `[]` si no hay ventas.
+- `reporte.js` importa los datos y las funciones y presenta resumen general, ventas por ciudad, unidades por producto, top 3 y dos resúmenes diarios. Los importes se formatean con `toLocaleString("es-CO")`.
+- El 2026-09-01 tiene dos ventas: 3 unidades, total de 110000 COP y ticket promedio de 55000 COP.
+- El 2026-09-07 no tiene ventas: total y ticket promedio son 0 COP, nunca `NaN`.
+
+### Error reportado 1: Bogotá aparece dos veces
+
+- **Síntoma:** el reporte separa las ventas de `"Bogotá"` y `"Bogotá "`.
+- **Entrada que lo produce:** dos registros de prueba con esas ciudades, cada uno por 1000 COP.
+- **Hipótesis:** la clave de agrupación conserva el espacio final y crea dos grupos.
+- **Prueba realizada:** `node src/verificar.js` agrupa ambos registros y confirma una sola clave `bogotá` con total de 2000 COP (`Error Bogotá duplicada: OK`).
+- **Causa:** la entrada original tiene espacios inconsistentes y agrupar por texto sin normalizar duplica la ciudad.
+- **Corrección:** `normalizarTexto` aplica `trim()` y minúsculas antes de agrupar.
+
+### Error reportado 2: ticket promedio muestra NaN en un día sin ventas
+
+- **Síntoma:** el reporte del día sin ventas muestra `NaN` como ticket promedio.
+- **Entrada que lo produce:** `ventasDelDia(ventas, "2026-09-07")`, que devuelve `[]`.
+- **Hipótesis:** se divide el total entre cero ventas válidas.
+- **Prueba realizada:** `node src/verificar.js` comprueba que la lista está vacía, que `ticketPromedio` devuelve 0 y que el valor no es `NaN` (`Error ticket NaN sin ventas: OK`).
+- **Causa:** una división entre cero produce `NaN` en JavaScript.
+- **Corrección:** `ticketPromedio` devuelve 0 cuando el contador de ventas válidas es 0; el reporte presenta ese resultado como 0 COP.
+
+La ejecución completa con `node src/reporte.js` se revisó para confirmar que no aparece `NaN`, `undefined` ni una segunda fila para Bogotá. El formato monetario usa `toLocaleString("es-CO")`.
 
 ======================================================================
 PLAN DE INDICADORES PENDIENTES

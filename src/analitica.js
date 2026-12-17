@@ -51,7 +51,7 @@ function ticketPromedio(ventas) {
 }
 
 function normalizarTexto(texto) {
-  return texto.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
+  return texto.trim().toLowerCase();
 }
 
 function ventasPorCiudad(ventas, ciudad) {
@@ -81,6 +81,10 @@ function ventasPorCiudadM(ventas, ciudad) {
   return ventas
     .filter((venta) => normalizarTexto(venta.ciudad) === ciudadBuscada)
     .reduce((total, venta) => total + valorVenta(venta), 0);
+}
+
+function ventasDelDia(ventas, fecha) {
+  return ventas.filter((venta) => venta.fecha === fecha);
 }
 
 function totalPorCiudad(ventas) {
@@ -134,6 +138,7 @@ module.exports = {
   totalVendidoM,
   unidadesVendidasM,
   ventasPorCiudadM,
+  ventasDelDia,
   totalPorCiudad,
   unidadesPorProducto,
   topProductosPorValor

@@ -1,0 +1,30 @@
+# Café Origen: analítica de ventas
+
+Proyecto de práctica que analiza un conjunto pequeño de ventas de Café Origen usando JavaScript y Node.js. Incluye indicadores con ciclos y métodos de arreglo, agrupaciones por ciudad y producto, un resumen diario y un reporte legible en consola.
+
+## Cómo ejecutarlo
+
+Desde la carpeta del proyecto, con Node.js instalado:
+
+```bash
+node src/reporte.js
+```
+
+El reporte muestra el resumen general, las ventas por ciudad, las unidades por producto, el top 3 por valor y el resumen del 1 y 7 de septiembre de 2026. El primer día tiene ventas; el segundo no.
+
+Para verificar que los ciclos y métodos de arreglo coinciden y que no reaparecen los errores reportados:
+
+```bash
+node src/verificar.js
+```
+
+Cada verificación debe terminar en `OK`.
+
+## Preguntas que responde
+
+- ¿Cuánto se vendió y cuántas unidades se vendieron en total?
+- ¿Cuál fue el ticket promedio y cuál fue la venta de mayor valor?
+- ¿Cuánto se vendió por ciudad, agrupando nombres con espacios sobrantes?
+- ¿Cuántas unidades se vendieron por producto?
+- ¿Qué tres productos generaron más dinero?
+- ¿Qué ventas y qué total corresponden a una fecha, incluso si ese día no hubo ventas?
