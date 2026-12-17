@@ -242,6 +242,42 @@ Cada celda muestra `operaciones (visitas/comparaciones)`. Se cuentan visitas y c
 Las razones medidas se acercan a 10 para las tres funciones lineales y permanecen en 1 para `primeraVenta`. Ninguna presenta crecimiento **O(n²)**, que habría multiplicado las operaciones cerca de 100 veces al multiplicar n por 10.
 
 ======================================================================
+RETO: CLIENTES RECURRENTES Y TIEMPO DE EJECUCIÓN
+======================================================================
+
+Traza manual con cinco ventas, en este orden: `C01, C02, C01, C03, C02`. En cada vuelta, `filter` compara el cliente actual con los cinco registros. Si la cantidad de compras es mayor que 1, se consulta `recurrentes.includes`; el `&&` evita llamar `includes` para C03.
+
+| Vuelta | Cliente | Comparaciones de `filter` | ¿Compras > 1? | Comparaciones de `includes` | Lista después de la vuelta |
+|---:|---|---:|:---:|---:|---|
+| 1 | C01 | 5 | Sí | 0 | C01 |
+| 2 | C02 | 5 | Sí | 1 | C01, C02 |
+| 3 | C01 | 5 | Sí | 1 | C01, C02 |
+| 4 | C03 | 5 | No | 0 | C01, C02 |
+| 5 | C02 | 5 | Sí | 2 | C01, C02 |
+| **Total** | | **25** | **5** | **4** | |
+
+Con esta convención, hay 25 comparaciones de clientes en los filtros, 4 dentro de `includes` y 5 comprobaciones `cantidadCompras > 1`: 34 comparaciones. Si solo se cuentan comparaciones entre nombres de cliente, son 29.
+
+Para n ventas, el `filter` se ejecuta n veces y revisa n elementos: **n² comparaciones de cliente**. La prueba `cantidadCompras > 1` se hace n veces. Además, `includes` puede recorrer hasta n clientes y se invoca como máximo una vez por venta, agregando hasta n² comparaciones en el peor caso. El total sigue siendo **O(n²)**, no O(n³): `includes` no está dentro del recorrido de `filter`.
+
+Con los 12 datos del Día 1, la función devuelve `["C01", "C02", "C03"]`.
+
+Tiempos de `clientesRecurrentes`; cada arreglo se generó antes del cronómetro:
+
+| n | Tiempo |
+|---:|---:|
+| 1.000 | 11,976 ms |
+| 2.000 | 47,639 ms |
+| 4.000 | 192,287 ms |
+| 8.000 | 810,984 ms |
+| 16.000 | 2,855 s |
+| 100.000 | 1 min 26,235 s |
+
+Al duplicar n, los tiempos fueron aproximadamente 3,98×, 4,04×, 4,22× y 3,52×, cerca del 4× esperado para O(n²). Con n = 16.000 se estimó `2,855 s × (100.000 / 16.000)² = 111,52 s`, menor que dos minutos, por lo que se ejecutaron 100.000 ventas; el tiempo real fue 86,235 s.
+
+Para 1.000.000, la estimación usando el resultado de 100.000 es `86,235 s × (1.000.000 / 100.000)² = 8.623,5 s`, aproximadamente 2 h 24 min; no se ejecutó.
+
+======================================================================
 PLAN DE INDICADORES PENDIENTES
 ======================================================================
 

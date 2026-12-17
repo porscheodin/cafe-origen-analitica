@@ -182,6 +182,25 @@ function primeraVentaInstrumentada(ventas, contador) {
   return primeraVenta(ventas);
 }
 
+function clientesRecurrentes(ventas) {
+  const recurrentes = [];
+
+  for (const venta of ventas) {
+    const cantidadCompras = ventas.filter(
+      (otraVenta) => otraVenta.cliente === venta.cliente
+    ).length;
+
+    if (
+      cantidadCompras > 1 &&
+      !recurrentes.includes(venta.cliente)
+    ) {
+      recurrentes.push(venta.cliente);
+    }
+  }
+
+  return recurrentes;
+}
+
 function topProductosPorValor(ventas, k) {
   const totales = ventas
     .filter((venta) => venta.cantidad > 0)
@@ -215,7 +234,8 @@ module.exports = {
   unidadesPorProducto,
   topProductosPorValor,
   primeraVenta,
-  primeraVentaInstrumentada
+  primeraVentaInstrumentada,
+  clientesRecurrentes
 };
 
 if (require.main === module) {

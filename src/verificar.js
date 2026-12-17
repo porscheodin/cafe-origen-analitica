@@ -8,7 +8,8 @@ const {
   ventasPorCiudadM,
   totalPorCiudad,
   ticketPromedio,
-  ventasDelDia
+  ventasDelDia,
+  clientesRecurrentes
 } = require("./analitica.js");
 
 const ciudad = "  MEDELLÍN  ";
@@ -52,4 +53,9 @@ mostrarResultado(
   ventasDiaVacio.length === 0 &&
     promedioDiaVacio === 0 &&
     !Number.isNaN(promedioDiaVacio)
+);
+
+mostrarResultado(
+  "Clientes recurrentes del Día 1",
+  JSON.stringify(clientesRecurrentes(ventas)) === JSON.stringify(["C01", "C02", "C03"])
 );

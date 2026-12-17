@@ -28,6 +28,12 @@ node src/medir.js
 
 El generador produce ventas aleatorias con productos y ciudades del conjunto definido en el proyecto.
 
+Para observar el tiempo de búsqueda de clientes recurrentes:
+
+```bash
+node src/medirRecurrentes.js
+```
+
 ## Preguntas que responde
 
 - ¿Cuánto se vendió y cuántas unidades se vendieron en total?
@@ -37,3 +43,4 @@ El generador produce ventas aleatorias con productos y ciudades del conjunto def
 - ¿Qué tres productos generaron más dinero?
 - ¿Qué ventas y qué total corresponden a una fecha, incluso si ese día no hubo ventas?
 - ¿Cómo crece el trabajo de los indicadores cuando aumenta el número de ventas?
+- ¿Qué clientes aparecen en más de una venta?
