@@ -151,6 +151,31 @@ Valor inicial: ventasCiudad = 0
 - Conclusión: Coincide exactamente.
 
 ======================================================================
+RETO: MÉTODOS DE ARREGLO Y AGRUPACIONES
+======================================================================
+
+Se normalizan las claves quitando espacios sobrantes, convirtiendo a minúsculas y removiendo tildes. Así, `"Bogotá"` y `"Bogotá "` quedan bajo la misma clave `bogota`. Los nombres de producto también se normalizan para no dividir un grupo por diferencias de mayúsculas.
+
+| Función | ¿Qué recorro? | ¿Qué filtro? | ¿Qué transformo? | ¿Qué acumulo? / ¿Cómo agrupo? |
+|---|---|---|---|---|
+| `totalVendidoM(ventas)` | El arreglo de ventas con `reduce`. | Nada; una venta con cantidad 0 aporta 0. | Cada venta a su valor con `valorVenta`. | Sumo los valores en un único total. |
+| `unidadesVendidasM(ventas)` | El arreglo de ventas con `reduce`. | Nada; una cantidad 0 no cambia la suma. | Cada venta a su cantidad. | Sumo las unidades en un único total. |
+| `ventasPorCiudadM(ventas, ciudad)` | Las ventas con `filter` y luego `reduce`. | Conservo las ventas cuya ciudad normalizada coincide con la buscada. | Normalizo ambos nombres de ciudad y calculo el valor de cada venta. | Sumo el valor de las ventas coincidentes. |
+| `totalPorCiudad(ventas)` | Cada venta. | Solo ventas con cantidad mayor que 0. | Normalizo la ciudad para usarla como clave. | Agrupo por ciudad y sumo el valor de venta. Devuelvo un objeto. |
+| `unidadesPorProducto(ventas)` | Cada venta. | Solo ventas con cantidad mayor que 0. | Normalizo el nombre del producto para usarlo como clave. | Agrupo por producto y sumo cantidades. Devuelvo un objeto. |
+| `topProductosPorValor(ventas, k)` | Las ventas válidas con `filter` y `reduce`; luego los grupos en un arreglo nuevo. | Excluyo ventas con cantidad 0. | Normalizo productos, convierto los grupos a objetos `{ producto, total }` y los ordeno por total descendente. | Agrupo el valor vendido por producto y devuelvo los primeros `k`. El ordenamiento no modifica `ventas`. |
+| `verificar.js` | Las 12 ventas, para cada par de versiones. | No filtra registros para las comparaciones. | Ejecuta el ciclo y el método con los mismos datos y la misma ciudad. | Compara los resultados y muestra `OK` si coinciden o `DIFERENTE` si no. |
+
+Resultados de referencia:
+
+- `totalPorCiudad(ventas)`: `{ medellin: 356000, bogota: 276000, cali: 185000, pereira: 168000 }`.
+- `unidadesPorProducto(ventas)`: `origen huila 500 g: 7`, `origen narino 250 g: 6`, `prensa francesa: 2`, `origen sierra 500 g: 5`, `molino manual: 1`.
+- `topProductosPorValor(ventas, 3)`: Huila `294000`, Sierra `225000`, Prensa francesa `190000`, en ese orden.
+- Con arreglo vacío, los dos agrupamientos devuelven `{}` y el top devuelve `[]`.
+
+El verificador compara el total vendido, las unidades vendidas y las ventas de Medellín. Se ejecuta con `node src/verificar.js`; cada línea debe mostrar `OK`.
+
+======================================================================
 PLAN DE INDICADORES PENDIENTES
 ======================================================================
 

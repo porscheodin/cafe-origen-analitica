@@ -1,4 +1,4 @@
-const ventas = require('./datos.js');
+const ventas = require("./datos.js");
 
 function valorVenta(venta) {
   return venta.cantidad * venta.precio;
@@ -8,9 +8,7 @@ function totalVendido(ventas) {
   let total = 0;
 
   for (const venta of ventas) {
-    if (venta.cantidad > 0) {
-      total += valorVenta(venta);
-    }
+    total += valorVenta(venta);
   }
 
   return total;
@@ -20,9 +18,7 @@ function unidadesVendidas(ventas) {
   let unidades = 0;
 
   for (const venta of ventas) {
-    if (venta.cantidad > 0) {
-      unidades += venta.cantidad;
-    }
+    unidades += venta.cantidad;
   }
 
   return unidades;
@@ -55,20 +51,77 @@ function ticketPromedio(ventas) {
 }
 
 function normalizarTexto(texto) {
-  return texto.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
+  return texto.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
 }
 
 function ventasPorCiudad(ventas, ciudad) {
-  let total = 0;
   const ciudadBuscada = normalizarTexto(ciudad);
+  let total = 0;
 
   for (const venta of ventas) {
-    if (normalizarTexto(venta.ciudad) === ciudadBuscada && venta.cantidad > 0) {
+    if (normalizarTexto(venta.ciudad) === ciudadBuscada) {
       total += valorVenta(venta);
     }
   }
 
   return total;
+}
+
+function totalVendidoM(ventas) {
+  return ventas.reduce((total, venta) => total + valorVenta(venta), 0);
+}
+
+function unidadesVendidasM(ventas) {
+  return ventas.reduce((unidades, venta) => unidades + venta.cantidad, 0);
+}
+
+function ventasPorCiudadM(ventas, ciudad) {
+  const ciudadBuscada = normalizarTexto(ciudad);
+
+  return ventas
+    .filter((venta) => normalizarTexto(venta.ciudad) === ciudadBuscada)
+    .reduce((total, venta) => total + valorVenta(venta), 0);
+}
+
+function totalPorCiudad(ventas) {
+  const totales = {};
+
+  for (const venta of ventas) {
+    if (venta.cantidad > 0) {
+      const ciudad = normalizarTexto(venta.ciudad);
+      totales[ciudad] = (totales[ciudad] ?? 0) + valorVenta(venta);
+    }
+  }
+
+  return totales;
+}
+
+function unidadesPorProducto(ventas) {
+  const unidades = {};
+
+  for (const venta of ventas) {
+    if (venta.cantidad > 0) {
+      const producto = normalizarTexto(venta.producto);
+      unidades[producto] = (unidades[producto] ?? 0) + venta.cantidad;
+    }
+  }
+
+  return unidades;
+}
+
+function topProductosPorValor(ventas, k) {
+  const totales = ventas
+    .filter((venta) => venta.cantidad > 0)
+    .reduce((acumulados, venta) => {
+      const producto = normalizarTexto(venta.producto);
+      acumulados[producto] = (acumulados[producto] ?? 0) + valorVenta(venta);
+      return acumulados;
+    }, {});
+
+  return Object.entries(totales)
+    .map(([producto, total]) => ({ producto, total }))
+    .sort((a, b) => b.total - a.total)
+    .slice(0, k);
 }
 
 module.exports = {
@@ -77,12 +130,19 @@ module.exports = {
   unidadesVendidas,
   ventaMayor,
   ticketPromedio,
-  ventasPorCiudad
+  ventasPorCiudad,
+  totalVendidoM,
+  unidadesVendidasM,
+  ventasPorCiudadM,
+  totalPorCiudad,
+  unidadesPorProducto,
+  topProductosPorValor
 };
 
-console.log("Total Vendido: $", totalVendido(ventas));
-console.log("Unidades Vendidas:", unidadesVendidas(ventas));
-console.log("Venta Mayor:", ventaMayor(ventas));
-console.log("Ticket Promedio: $", ticketPromedio(ventas));
-console.log("Ventas en Medellín: $", ventasPorCiudad(ventas, "  MEDELLÍN  "));
-
+if (require.main === module) {
+  console.log("Total Vendido: $", totalVendido(ventas));
+  console.log("Unidades Vendidas:", unidadesVendidas(ventas));
+  console.log("Venta Mayor:", ventaMayor(ventas));
+  console.log("Ticket Promedio: $", ticketPromedio(ventas));
+  console.log("Ventas en Medellín: $", ventasPorCiudad(ventas, "  MEDELLÍN  "));
+}
