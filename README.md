@@ -44,3 +44,4 @@ node src/medirRecurrentes.js
 - ¿Qué ventas y qué total corresponden a una fecha, incluso si ese día no hubo ventas?
 - ¿Cómo crece el trabajo de los indicadores cuando aumenta el número de ventas?
 - ¿Qué clientes aparecen en más de una venta?
+- ¿Qué diferencia de tiempo y memoria hay entre calcular ventas por ciudad con una cadena de métodos o en una sola pasada?

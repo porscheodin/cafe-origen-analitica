@@ -337,3 +337,46 @@ Valores iniciales: `total = 0`, `ventasValidas = 0`.
 
 Resultado manual: 985000 / 11 = 89545.45454545454 aproximadamente. El programa devuelve el mismo resultado. La traza de ventas por ciudad ya documentada arriba también coincide con el programa: 356000 para Medellín, incluso buscando `"  MEDELLÍN  "`.
 
+======================================================================
+RETO: COSTO TEMPORAL Y ESPACIAL POR CIUDAD
+======================================================================
+
+Pseudocódigo:
+
+- `totalCiudadCadena(ventas, ciudad)`: normalizar la ciudad buscada; usar `map` para guardar cada venta junto a su ciudad normalizada; filtrar coincidencias; usar otro `map` para obtener `valorVenta`; sumar con `reduce`, iniciando el acumulador en 0.
+- `totalCiudadUnaPasada(ventas, ciudad)`: normalizar la ciudad buscada; iniciar `total = 0`; recorrer cada venta con `for...of`; si la ciudad normalizada coincide, sumar `valorVenta`; devolver el total.
+
+Las dos funciones devuelven 0 si no hay coincidencias, no modifican las ventas y comparan ciudades ignorando mayúsculas y espacios sobrantes.
+
+`node src/verificar.js` genera un arreglo aleatorio de 10.000 ventas y compara ambas implementaciones para Bogotá. También las prueba con las 12 ventas del Día 1, con una sola venta y con un arreglo vacío. Todas las comparaciones terminan en `OK`; el total aleatorio de Bogotá puede variar entre ejecuciones.
+
+| Implementación | Recorridos de arreglos | Arreglos intermedios | Tiempo | Espacio auxiliar |
+|---|---:|---:|---|---|
+| `totalCiudadCadena` | 4: `map`, `filter`, `map`, `reduce` | 3 | O(n) | O(n) |
+| `totalCiudadUnaPasada` | 1: `for...of` | 0 | O(n) | O(1) |
+
+La cadena hace hasta cuatro recorridos de n elementos, es decir, O(4n); al ignorar la constante sigue siendo O(n). Los tres arreglos los crean `map`, `filter` y el segundo `map`; `reduce` solo usa un acumulador. La pasada única conserva el total y la ciudad normalizada, sin crear arreglos intermedios.
+
+### Clasificación espacial de las funciones del motor
+
+Se considera n la cantidad de ventas y se asume que las etiquetas de texto tienen longitud acotada por el catálogo del proyecto. Si se considera el tamaño de las cadenas como variable, normalizar texto requiere espacio proporcional al largo de la cadena.
+
+| Función | Espacio auxiliar | Razón |
+|---|---|---|
+| `valorVenta` | O(1) | Devuelve un número calculado. |
+| `normalizarTexto` | O(1) respecto a n | La cadena tiene longitud acotada. |
+| `totalVendido`, `unidadesVendidas`, `ventaMayor`, `ticketPromedio` | O(1) | Solo usan acumuladores y una referencia al registro mayor. |
+| `ventasPorCiudad`, `totalCiudadUnaPasada` | O(1) | Acumulador y ciudad normalizada; no producen arreglos. |
+| `totalVendidoM`, `unidadesVendidasM` | O(1) | `reduce` mantiene un acumulador escalar. |
+| `ventasPorCiudadM` | O(n) | `filter` crea un arreglo de coincidencias. |
+| `totalCiudadCadena` | O(n) | Crea tres arreglos intermedios y objetos auxiliares. |
+| `ventasDelDia` | O(n) | El arreglo devuelto puede tener n ventas. |
+| `totalVendidoInstrumentado`, `ventaMayorInstrumentada` | O(1) | Mantienen estado escalar; se excluye el contador pasado por quien llama. |
+| `totalPorCiudad`, `totalPorCiudadInstrumentado` | O(n) | El objeto resultante puede contener hasta n claves. |
+| `unidadesPorProducto` | O(n) | El objeto de grupos puede contener hasta n productos. |
+| `primeraVenta`, `primeraVentaInstrumentada` | O(1) | Acceso directo y contador externo opcional. |
+| `clientesRecurrentes` | O(n) | El resultado y cada arreglo temporal de `filter` pueden crecer hasta n; los temporales no se acumulan a la vez. Su tiempo sí es O(n²). |
+| `topProductosPorValor` | O(n) | Crea objetos y arreglos temporales de tamaño máximo n. |
+
+`ventasPorCiudad` delega en la versión de una pasada, que se deja como cálculo principal: ambas versiones toman O(n) tiempo, pero la pasada única usa O(1) espacio auxiliar y no crea arreglos intermedios. Se conserva la versión encadenada como comparación didáctica.
+

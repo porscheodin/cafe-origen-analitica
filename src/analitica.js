@@ -55,6 +55,10 @@ function normalizarTexto(texto) {
 }
 
 function ventasPorCiudad(ventas, ciudad) {
+  return totalCiudadUnaPasada(ventas, ciudad);
+}
+
+function totalCiudadUnaPasada(ventas, ciudad) {
   const ciudadBuscada = normalizarTexto(ciudad);
   let total = 0;
 
@@ -65,6 +69,19 @@ function ventasPorCiudad(ventas, ciudad) {
   }
 
   return total;
+}
+
+function totalCiudadCadena(ventas, ciudad) {
+  const ciudadBuscada = normalizarTexto(ciudad);
+
+  return ventas
+    .map((venta) => ({
+      venta,
+      ciudadNormalizada: normalizarTexto(venta.ciudad)
+    }))
+    .filter((registro) => registro.ciudadNormalizada === ciudadBuscada)
+    .map((registro) => valorVenta(registro.venta))
+    .reduce((total, valor) => total + valor, 0);
 }
 
 function totalVendidoM(ventas) {
@@ -223,6 +240,8 @@ module.exports = {
   ventaMayor,
   ticketPromedio,
   ventasPorCiudad,
+  totalCiudadCadena,
+  totalCiudadUnaPasada,
   totalVendidoM,
   unidadesVendidasM,
   ventasPorCiudadM,
