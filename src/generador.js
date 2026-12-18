@@ -1,11 +1,4 @@
-const PRODUCTOS = [
-  { producto: "Origen Huila 500 g", precio: 42000 },
-  { producto: "Origen Nariño 250 g", precio: 26000 },
-  { producto: "Prensa francesa", precio: 95000 },
-  { producto: "Origen Sierra 500 g", precio: 45000 },
-  { producto: "Molino manual", precio: 120000 }
-];
-
+const catalogo = require("./catalogo.js");
 const CIUDADES = ["Bogotá", "Medellín", "Cali", "Pereira"];
 
 function elegirAzar(lista) {
@@ -22,7 +15,7 @@ function generarVentas(n) {
 
   for (let indice = 0; indice < n; indice += 1) {
     const numeroCliente = Math.floor(Math.random() * maxClientes) + 1;
-    const producto = elegirAzar(PRODUCTOS);
+    const producto = elegirAzar(catalogo);
 
     ventas.push({
       id: indice + 1,

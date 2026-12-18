@@ -427,3 +427,51 @@ Verificación y mediciones
 
 El tiempo de Map incluye crear las frecuencias y obtener el resultado recurrente. La versión Set solo necesita rastrear vistos y recurrentes. Las mediciones confirman el crecimiento esperado: O(n²) para la fuerza bruta y O(n) promedio para Set y Map.
 
+======================================================================
+RETO: CATÁLOGO, COMBOS Y FRECUENCIAS
+======================================================================
+
+Catálogo
+
+Los productos y sus precios se representan como un arreglo de objetos en `src/catalogo.js`. El generador importa este arreglo para conservar una sola fuente de datos. El catálogo actual tiene precios de 42.000, 26.000, 95.000, 45.000 y 120.000 COP.
+
+Combo de regalo: entender y resolver
+
+- Entrada: el catálogo y un valor objetivo en COP.
+- Salida: dos objetos de producto distintos cuyos precios suman el objetivo, o `null` si no hay pareja.
+- Restricciones: cada producto del arreglo se usa como máximo una vez; una pareja no puede usar el mismo elemento dos veces. Productos distintos con el mismo precio sí pueden formar pareja.
+
+La fuerza bruta (`comboRegaloFuerzaBruta`) prueba todos los pares con índices i < j y devuelve el primero que suma el valor. Su tiempo es O(r²), donde r es la cantidad de productos, y su espacio auxiliar es O(1).
+
+La versión final `comboRegalo` guarda en un `Map` cada producto visto, indexado por precio. Para cada producto calcula `valor - precio`; si el complemento está en el mapa, devuelve ambos productos. Se consulta antes de guardar el elemento actual para impedir emparejarlo consigo mismo. Su tiempo esperado es O(r) y usa O(r) espacio adicional.
+
+Traza optimizada para 87.000 COP
+
+| Producto actual | Precio | Complemento buscado | ¿Estaba visto? | Acción |
+|---|---:|---:|:---:|---|
+| Origen Huila 500 g | 42.000 | 45.000 | No | Guardar Huila en el Map. |
+| Origen Nariño 250 g | 26.000 | 61.000 | No | Guardar Nariño en el Map. |
+| Prensa francesa | 95.000 | -8.000 | No | Guardar prensa en el Map. |
+| Origen Sierra 500 g | 45.000 | 42.000 | Sí | Devolver Huila + Sierra: 87.000 COP. |
+
+Con el catálogo actual, 61.000 COP no tiene combinación (los complementos buscados son 19.000, 35.000, -34.000, 16.000 y -59.000). También se verifica 50.000 COP como otro objetivo sin combinación. Ambas implementaciones devuelven `null` en esos casos.
+
+Producto estrella por ciudad
+
+`productoEstrellaPorCiudad(ventas)` recibe ventas y devuelve un objeto cuya clave es la ciudad normalizada y cuyo valor es el nombre del producto más frecuente. Mantiene un `Map` de ciudad a otro `Map` de producto a frecuencia. Cuenta cada registro, incluida una venta con cantidad cero, porque el criterio es la aparición del producto. En empate conserva el producto que apareció primero en las ventas. Tiempo esperado O(n), espacio O(n).
+
+Con los datos del Día 1 devuelve Huila para Medellín, Nariño para Bogotá, Prensa francesa para Cali y Huila para Pereira. Medellín con diferentes mayúsculas se agrupa como una sola ciudad.
+
+Primer cliente único
+
+`primerClienteUnico(ventas)` recorre dos veces: primero cuenta las apariciones de cada cliente en un `Map`; después recorre el historial original y devuelve el primer cliente cuyo conteo es 1. Si no existe, devuelve `null`. Tiempo esperado O(n), espacio O(u), donde u es la cantidad de clientes distintos. Con las ventas del Día 1, devuelve C04.
+
+| Función | Tiempo | Espacio auxiliar |
+|---|---:|---:|
+| `comboRegaloFuerzaBruta` | O(r²) | O(1) |
+| `comboRegalo` con `Map` | O(r) esperado | O(r) |
+| `productoEstrellaPorCiudad` | O(n) esperado | O(n) |
+| `primerClienteUnico` | O(n) esperado | O(u) |
+
+Verificación: `node src/verificar.js` comprueba ambas versiones de combo para 87.000, 61.000 y 50.000 COP, los productos estrella, empates, ventas vacías y cliente único/no único.
+

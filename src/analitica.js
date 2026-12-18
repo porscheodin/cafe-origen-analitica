@@ -256,6 +256,86 @@ function clientesRecurrentesMap(ventas) {
   return recurrentes;
 }
 
+function comboRegaloFuerzaBruta(catalogo, valor) {
+  for (let indice = 0; indice < catalogo.length; indice += 1) {
+    for (let siguiente = indice + 1; siguiente < catalogo.length; siguiente += 1) {
+      if (catalogo[indice].precio + catalogo[siguiente].precio === valor) {
+        return [catalogo[indice], catalogo[siguiente]];
+      }
+    }
+  }
+
+  return null;
+}
+
+function comboRegalo(catalogo, valor) {
+  const productosVistos = new Map();
+
+  for (const producto of catalogo) {
+    const complemento = valor - producto.precio;
+
+    if (productosVistos.has(complemento)) {
+      return [productosVistos.get(complemento), producto];
+    }
+
+    productosVistos.set(producto.precio, producto);
+  }
+
+  return null;
+}
+
+function productoEstrellaPorCiudad(ventas) {
+  const frecuenciasPorCiudad = new Map();
+
+  for (const venta of ventas) {
+    const ciudad = normalizarTexto(venta.ciudad);
+    let frecuenciasPorProducto = frecuenciasPorCiudad.get(ciudad);
+
+    if (frecuenciasPorProducto === undefined) {
+      frecuenciasPorProducto = new Map();
+      frecuenciasPorCiudad.set(ciudad, frecuenciasPorProducto);
+    }
+
+    const frecuencia = frecuenciasPorProducto.get(venta.producto) ?? 0;
+    frecuenciasPorProducto.set(venta.producto, frecuencia + 1);
+  }
+
+  const productosEstrella = [];
+
+  for (const [ciudad, frecuencias] of frecuenciasPorCiudad) {
+    let productoEstrella;
+    let maximaFrecuencia = 0;
+
+    for (const [producto, frecuencia] of frecuencias) {
+      if (frecuencia > maximaFrecuencia) {
+        productoEstrella = producto;
+        maximaFrecuencia = frecuencia;
+      }
+    }
+
+    productosEstrella.push([ciudad, productoEstrella]);
+  }
+
+  return Object.fromEntries(productosEstrella);
+}
+
+function primerClienteUnico(ventas) {
+  const frecuencias = new Map();
+
+  for (const venta of ventas) {
+    const frecuencia = frecuencias.get(venta.cliente) ?? 0;
+    frecuencias.set(venta.cliente, frecuencia + 1);
+  }
+
+  for (const venta of ventas) {
+    if (frecuencias.get(venta.cliente) === 1) {
+      return venta.cliente;
+    }
+  }
+
+  return null;
+}
+
 function topProductosPorValor(ventas, k) {
   const totales = ventas
     .filter((venta) => venta.cantidad > 0)
@@ -295,7 +375,11 @@ module.exports = {
   clientesRecurrentes,
   clientesRecurrentesSet,
   comprasPorCliente,
-  clientesRecurrentesMap
+  clientesRecurrentesMap,
+  comboRegaloFuerzaBruta,
+  comboRegalo,
+  productoEstrellaPorCiudad,
+  primerClienteUnico
 };
 
 if (require.main === module) {

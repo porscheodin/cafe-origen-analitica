@@ -27,6 +27,7 @@ node src/medir.js
 ```
 
 El generador produce ventas aleatorias con productos y ciudades del conjunto definido en el proyecto.
+El catálogo de productos y precios se mantiene en `src/catalogo.js`.
 
 Para comparar el tiempo de las versiones original, `Set` y `Map` al buscar clientes recurrentes (1.000, 10.000 y 100.000 ventas):
 
@@ -47,3 +48,6 @@ El informe [RENDIMIENTO.md](./RENDIMIENTO.md) resume las complejidades, medicion
 - ¿Cómo crece el trabajo de los indicadores cuando aumenta el número de ventas?
 - ¿Qué clientes aparecen en más de una venta?
 - ¿Qué diferencia de tiempo y memoria hay entre calcular ventas por ciudad con una cadena de métodos o en una sola pasada?
+- ¿Qué dos productos forman un combo con un presupuesto dado?
+- ¿Cuál es el producto más frecuente en cada ciudad?
+- ¿Cuál es el primer cliente que aparece una sola vez en el historial?

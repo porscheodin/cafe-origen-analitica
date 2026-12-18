@@ -35,9 +35,13 @@ Para la proyección se supone el mismo catálogo fijo del generador (cuatro ciud
 | `clientesRecurrentes` | Busca qué clientes aparecen en más de una venta. | O(n²) | O(n) | Hace un `filter` de n ventas por cada venta y puede recorrer `recurrentes` con `includes`; almacena resultados y temporales lineales. | 1.000 ventas: 12,72 ms; 10.000: 1.192,68 ms (medianas de 3) |
 | `clientesRecurrentesSet` | Detecta segundas apariciones con conjuntos de vistos y recurrentes. | O(n) esperado | O(u) | Una pasada y dos `Set`, donde u es el número de clientes distintos. | 1.000: 0,32 ms; 10.000: 0,65 ms; 100.000: 7,23 ms (medianas de 3) |
 | `comprasPorCliente` + `clientesRecurrentesMap` | Cuenta compras por cliente en un `Map` y devuelve los conteos mayores que 1. | O(n) esperado | O(u) | Una pasada para contar y otra por las u entradas del mapa. | 1.000: 0,15 ms; 10.000: 0,69 ms; 100.000: 8,33 ms (medianas de 3) |
+| `comboRegaloFuerzaBruta` | Prueba todos los pares del catálogo. | O(r²) | O(1) | Compara los precios de cada par distinto de productos. | No medido |
+| `comboRegalo` | Busca un complemento de precio con un `Map`. | O(r) esperado | O(r) | Una pasada por r productos y almacenamiento de precios vistos. | No medido |
+| `productoEstrellaPorCiudad` | Cuenta productos por ciudad con mapas anidados y devuelve el más frecuente. | O(n) esperado | O(n) | Una visita por venta; almacena frecuencias de ciudades y productos. | No medido |
+| `primerClienteUnico` | Devuelve el primer cliente cuya frecuencia es uno. | O(n) esperado | O(u) | Cuenta en un `Map` y vuelve a recorrer las ventas respetando su orden. | No medido |
 | `topProductosPorValor` | Agrupa ingresos por producto, ordena y devuelve los primeros k. | O(n + p log p) | O(n) | Filtra y agrupa; después ordena p grupos. Con el catálogo fijo actual p≤5, el tiempo es O(n); si p puede crecer hasta n, es O(n log n). | 10.000 ventas, 5 productos: 1,316 ms |
 
-En las funciones instrumentadas, c representa ciudades distintas (c≤n). El espacio del contador pasado por argumento pertenece a quien llama y no se suma al espacio auxiliar de la función.
+En las funciones instrumentadas, c representa ciudades distintas (c≤n). `r` es la cantidad de productos del catálogo; `u` es la cantidad de clientes distintos. El espacio del contador pasado por argumento pertenece a quien llama y no se suma al espacio auxiliar de la función.
 
 ## Proyección
 

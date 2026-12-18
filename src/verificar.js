@@ -1,4 +1,5 @@
 const ventas = require("./datos.js");
+const catalogo = require("./catalogo.js");
 const { generarVentas } = require("./generador.js");
 const {
   totalVendido,
@@ -14,6 +15,10 @@ const {
   clientesRecurrentesSet,
   comprasPorCliente,
   clientesRecurrentesMap,
+  comboRegaloFuerzaBruta,
+  comboRegalo,
+  productoEstrellaPorCiudad,
+  primerClienteUnico,
   totalCiudadCadena,
   totalCiudadUnaPasada
 } = require("./analitica.js");
@@ -51,6 +56,12 @@ function coincidenClientesRecurrentes(ventas) {
     JSON.stringify(original) === JSON.stringify(conSet) &&
     JSON.stringify(original) === JSON.stringify(conMap)
   );
+}
+
+function descripcionCombo(combo) {
+  return combo === null
+    ? null
+    : combo.map((producto) => producto.producto).sort().join("|");
 }
 
 for (const [indicador, resultadoCiclo, resultadoMetodos] of comparaciones) {
@@ -110,6 +121,59 @@ mostrarResultado(
     comprasEjemplo.get("C02") === 1 &&
     comprasEjemplo.size === 2
 );
+
+const combo87Bruto = comboRegaloFuerzaBruta(catalogo, 87000);
+const combo87Map = comboRegalo(catalogo, 87000);
+mostrarResultado(
+  "Combo regalo de 87.000",
+  descripcionCombo(combo87Bruto) ===
+    "Origen Huila 500 g|Origen Sierra 500 g" &&
+    descripcionCombo(combo87Map) === descripcionCombo(combo87Bruto)
+);
+
+mostrarResultado(
+  "Combo regalo de 61.000 sin combinación",
+  comboRegaloFuerzaBruta(catalogo, 61000) === null &&
+    comboRegalo(catalogo, 61000) === null
+);
+
+mostrarResultado(
+  "Combo regalo de 50.000 sin combinación",
+  comboRegaloFuerzaBruta(catalogo, 50000) === null &&
+    comboRegalo(catalogo, 50000) === null
+);
+
+mostrarResultado(
+  "Combo no reutiliza un producto",
+  comboRegaloFuerzaBruta([catalogo[0]], 84000) === null &&
+    comboRegalo([catalogo[0]], 84000) === null
+);
+
+const productosEstrella = productoEstrellaPorCiudad(ventas);
+mostrarResultado(
+  "Producto estrella por ciudad",
+  productosEstrella["medellín"] === "Origen Huila 500 g" &&
+    productosEstrella["bogotá"] === "Origen Nariño 250 g" &&
+    productosEstrella.cali === "Prensa francesa" &&
+    productosEstrella.pereira === "Origen Huila 500 g"
+);
+mostrarResultado(
+  "Producto estrella sin ventas",
+  Object.keys(productoEstrellaPorCiudad([])).length === 0
+);
+
+mostrarResultado(
+  "Primer cliente único del Día 1",
+  primerClienteUnico(ventas) === "C04"
+);
+mostrarResultado(
+  "Sin cliente único",
+  primerClienteUnico([
+    { cliente: "C01" },
+    { cliente: "C01" }
+  ]) === null
+);
+mostrarResultado("Cliente único con ventas vacías", primerClienteUnico([]) === null);
 
 mostrarResultado(
   "Versiones de ciudad con el Día 1",
