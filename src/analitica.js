@@ -218,6 +218,44 @@ function clientesRecurrentes(ventas) {
   return recurrentes;
 }
 
+function clientesRecurrentesSet(ventas) {
+  const vistos = new Set();
+  const recurrentes = new Set();
+
+  for (const venta of ventas) {
+    if (vistos.has(venta.cliente)) {
+      recurrentes.add(venta.cliente);
+    } else {
+      vistos.add(venta.cliente);
+    }
+  }
+
+  return [...recurrentes];
+}
+
+function comprasPorCliente(ventas) {
+  const compras = new Map();
+
+  for (const venta of ventas) {
+    const cantidad = compras.get(venta.cliente) ?? 0;
+    compras.set(venta.cliente, cantidad + 1);
+  }
+
+  return compras;
+}
+
+function clientesRecurrentesMap(ventas) {
+  const recurrentes = [];
+
+  for (const [cliente, cantidad] of comprasPorCliente(ventas)) {
+    if (cantidad > 1) {
+      recurrentes.push(cliente);
+    }
+  }
+
+  return recurrentes;
+}
+
 function topProductosPorValor(ventas, k) {
   const totales = ventas
     .filter((venta) => venta.cantidad > 0)
@@ -254,7 +292,10 @@ module.exports = {
   topProductosPorValor,
   primeraVenta,
   primeraVentaInstrumentada,
-  clientesRecurrentes
+  clientesRecurrentes,
+  clientesRecurrentesSet,
+  comprasPorCliente,
+  clientesRecurrentesMap
 };
 
 if (require.main === module) {

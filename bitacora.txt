@@ -384,5 +384,46 @@ Se considera n la cantidad de ventas y se asume que las etiquetas de texto tiene
 VERSIÓN v0.2: INFORME DE RENDIMIENTO
 ======================================================================
 
-Se añadió `RENDIMIENTO.md` en la raíz del proyecto con las complejidades de las funciones del motor, una medición con 10.000 ventas, proyecciones para 1.000.000, riesgos y un plan de optimización para `clientesRecurrentes`. Las proyecciones son estimaciones, no mediciones ejecutadas, y dependen del catálogo y del entorno descritos en el informe.
+Se añadió `RENDIMIENTO.md` en la raíz del proyecto con las complejidades de las funciones del motor, mediciones, proyecciones para 1.000.000 y riesgos. La optimización propuesta para `clientesRecurrentes` se implementa y mide en el siguiente reto.
+
+======================================================================
+RETO: OPTIMIZACIÓN DE CLIENTES RECURRENTES CON SET Y MAP
+======================================================================
+
+Entender el problema
+
+- Entrada: arreglo `ventas`; cada registro contiene el identificador de cliente en `cliente`.
+- Salida: arreglo de clientes que aparecen en más de una venta, sin duplicados. El orden no es parte de la comparación: las verificaciones ordenan copias de los resultados.
+- Restricciones: contar cada registro como una compra, no modificar la entrada y considerar recurrente al cliente con dos o más ventas. `comprasPorCliente` devuelve un `Map` de cliente a cantidad de compras.
+
+Casos de borde
+
+- Arreglo vacío: las tres versiones devuelven `[]`.
+- Una compra de C01: ninguna versión devuelve clientes recurrentes.
+- `C01, C02, C01, C01`: el resultado recurrente contiene C01 una sola vez; el Map registra 3 compras de C01 y 1 de C02.
+- Clientes únicos: ninguno se incluye en el resultado.
+
+Fuerza bruta y complejidad
+
+La versión original ejecuta `filter` para contar cuántas veces aparece el cliente de cada venta. Después consulta `recurrentes.includes` para evitar resultados repetidos. Para n ventas repite recorridos de n elementos, por lo que su tiempo es O(n²). Su espacio auxiliar es O(n) en el peor caso por el arreglo temporal de `filter` y el resultado; los temporales no se acumulan simultáneamente.
+
+Idea de optimización e intercambio tiempo-memoria
+
+- Set: mantener `vistos` y `recurrentes`. Una pasada identifica las segundas apariciones; la consulta e inserción en Set son O(1) en promedio. Tiempo esperado O(n), espacio O(u), donde u es la cantidad de clientes distintos.
+- Map: `comprasPorCliente` acumula las frecuencias en una pasada; `clientesRecurrentesMap` recorre las entradas y devuelve aquellas con conteo mayor que 1. Tiempo esperado O(n), espacio O(u).
+- Ambas alternativas usan memoria adicional para evitar volver a recorrer todas las ventas. Set es suficiente si solo importa saber si un cliente repite; Map conserva además el número de compras.
+
+Verificación y mediciones
+
+`node src/verificar.js` compara las tres versiones ordenando sus resultados, con los datos del Día 1 y 5.000 ventas generadas. También verifica arreglo vacío, una sola compra y los conteos del Map. Todas las verificaciones pasan.
+
+`node src/medirRecurrentes.js` genera los datos antes del cronómetro y registra la mediana de tres ejecuciones. La versión original se limita a 10.000 ventas por su costo cuadrático. Mediciones en Node.js v26.13.0; los tiempos son orientativos y varían por entorno y datos aleatorios.
+
+| Ventas | Original | Set | Map |
+|---:|---:|---:|---:|
+| 1.000 | 12,72 ms | 0,32 ms | 0,15 ms |
+| 10.000 | 1.192,68 ms | 0,65 ms | 0,69 ms |
+| 100.000 | No ejecutado | 7,23 ms | 8,33 ms |
+
+El tiempo de Map incluye crear las frecuencias y obtener el resultado recurrente. La versión Set solo necesita rastrear vistos y recurrentes. Las mediciones confirman el crecimiento esperado: O(n²) para la fuerza bruta y O(n) promedio para Set y Map.
 

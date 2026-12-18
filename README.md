@@ -28,13 +28,13 @@ node src/medir.js
 
 El generador produce ventas aleatorias con productos y ciudades del conjunto definido en el proyecto.
 
-Para observar el tiempo de búsqueda de clientes recurrentes:
+Para comparar el tiempo de las versiones original, `Set` y `Map` al buscar clientes recurrentes (1.000, 10.000 y 100.000 ventas):
 
 ```bash
 node src/medirRecurrentes.js
 ```
 
-El informe [RENDIMIENTO.md](./RENDIMIENTO.md) resume las complejidades, mediciones con 10.000 ventas, proyecciones para un millón de ventas, riesgos y una propuesta de optimización.
+El informe [RENDIMIENTO.md](./RENDIMIENTO.md) resume las complejidades, mediciones con distintos tamaños, proyecciones para un millón de ventas y riesgos.
 
 ## Preguntas que responde
 

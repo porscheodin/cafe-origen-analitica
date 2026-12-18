@@ -2,7 +2,7 @@
 
 ## Alcance de las mediciones
 
-Los tiempos se midieron en una sola ejecución de cada función con el mismo arreglo de 10.000 ventas, generado por `generarVentas(10000)`. Los tiempos son orientativos: pueden cambiar según el equipo, la carga y los datos aleatorios. Las funciones instrumentadas reportan conteos exactos según sus contadores; ese conteo no incluye el control interno del ciclo ni operaciones aritméticas.
+Los tiempos originales se midieron en una sola ejecución de cada función con el mismo arreglo de 10.000 ventas, generado por `generarVentas(10000)`. Las mediciones de clientes recurrentes se actualizaron aparte: mediana de tres ejecuciones en cada tamaño, con generación fuera del cronómetro. Los tiempos son orientativos: pueden cambiar según el equipo, la carga y los datos aleatorios. Las funciones instrumentadas reportan conteos exactos según sus contadores; ese conteo no incluye el control interno del ciclo ni operaciones aritméticas.
 
 Para la proyección se supone el mismo catálogo fijo del generador (cuatro ciudades y cinco productos), salvo donde se indica el peor caso. Se extrapola linealmente multiplicando el tiempo de n=10.000 por 100 para funciones O(n), y cuadráticamente por 10.000 para funciones O(n²). No se ejecutó el caso de un millón de ventas.
 
@@ -32,7 +32,9 @@ Para la proyección se supone el mismo catálogo fijo del generador (cuatro ciud
 | `unidadesPorProducto` | Agrupa unidades vendidas por producto. | O(n) | O(p) | Un recorrido y un objeto con p productos distintos. | 10.000 visitas: 1,240 ms |
 | `primeraVenta` | Devuelve el primer registro del arreglo. | O(1) | O(1) | Acceso directo al índice cero. | 1 acceso: 0,049 ms |
 | `primeraVentaInstrumentada` | Devuelve la primera venta y cuenta operaciones. | O(1) | O(1) | Comprobación y acceso directo; se excluye el contador recibido. | 2 operaciones (1 visita, 1 comparación): 0,059 ms |
-| `clientesRecurrentes` | Busca qué clientes aparecen en más de una venta. | O(n²) | O(n) | Hace un `filter` de n ventas por cada venta y puede recorrer `recurrentes` con `includes`; almacena resultados y temporales lineales. | 10.000 ventas: 749,041 ms |
+| `clientesRecurrentes` | Busca qué clientes aparecen en más de una venta. | O(n²) | O(n) | Hace un `filter` de n ventas por cada venta y puede recorrer `recurrentes` con `includes`; almacena resultados y temporales lineales. | 1.000 ventas: 12,72 ms; 10.000: 1.192,68 ms (medianas de 3) |
+| `clientesRecurrentesSet` | Detecta segundas apariciones con conjuntos de vistos y recurrentes. | O(n) esperado | O(u) | Una pasada y dos `Set`, donde u es el número de clientes distintos. | 1.000: 0,32 ms; 10.000: 0,65 ms; 100.000: 7,23 ms (medianas de 3) |
+| `comprasPorCliente` + `clientesRecurrentesMap` | Cuenta compras por cliente en un `Map` y devuelve los conteos mayores que 1. | O(n) esperado | O(u) | Una pasada para contar y otra por las u entradas del mapa. | 1.000: 0,15 ms; 10.000: 0,69 ms; 100.000: 8,33 ms (medianas de 3) |
 | `topProductosPorValor` | Agrupa ingresos por producto, ordena y devuelve los primeros k. | O(n + p log p) | O(n) | Filtra y agrupa; después ordena p grupos. Con el catálogo fijo actual p≤5, el tiempo es O(n); si p puede crecer hasta n, es O(n log n). | 10.000 ventas, 5 productos: 1,316 ms |
 
 En las funciones instrumentadas, c representa ciudades distintas (c≤n). El espacio del contador pasado por argumento pertenece a quien llama y no se suma al espacio auxiliar de la función.
@@ -63,7 +65,9 @@ Estimación para procesar 1.000.000 de ventas, calculada a partir de las medicio
 | `unidadesPorProducto` | 124,0 ms | O(n), 100×; cinco productos del generador. |
 | `primeraVenta` | ≈0,05 ms | O(1), no crece con n. |
 | `primeraVentaInstrumentada` | ≈0,06 ms | O(1), no crece con n. |
-| `clientesRecurrentes` | ≈7.490 s (2 h 5 min) | O(n²), 10.000×; estimación sensible a los datos y al equipo. |
+| `clientesRecurrentes` | ≈11.927 s (3 h 19 min) | O(n²), 10.000× la mediana reciente con 10.000 ventas; estimación sensible a datos y equipo. |
+| `clientesRecurrentesSet` | ≈72 ms | O(n) esperado, 10× la mediana de 100.000 ventas; espacio O(u). |
+| `comprasPorCliente` + `clientesRecurrentesMap` | ≈83 ms | O(n) esperado, 10× la mediana de 100.000 ventas; espacio O(u). |
 | `topProductosPorValor` | ≈131,6 ms | 100× si se mantiene el catálogo de cinco productos. Si p crece con n, puede acercarse a 197 ms por el ordenamiento O(n log n). |
 | Reporte general completo | ≈1,05 s de cálculo | Suma aproximada de sus métricas con el generador y catálogo actuales; excluye generación e impresión. |
 
@@ -73,7 +77,7 @@ El reporte general estima: venta mayor, total, unidades y promedio; agrupaciones
 
 Ordenados de mayor a menor riesgo para conjuntos grandes:
 
-1. **`clientesRecurrentes` — muy alto.** Su tiempo cuadrático pasa de unos 0,75 s con 10.000 ventas a una proyección cercana a dos horas con un millón. Tanto el `filter` por cada venta como `includes` pueden volver a recorrer colecciones.
+1. **`clientesRecurrentes` — muy alto.** Su tiempo cuadrático fue de 1,19 s con 10.000 ventas; la proyección para un millón supera tres horas. Tanto el `filter` por cada venta como `includes` pueden volver a recorrer colecciones.
 2. **`totalCiudadCadena` — alto en memoria.** El tiempo sigue siendo lineal, pero crea tres arreglos intermedios que pueden acercarse al tamaño de la entrada, elevando asignaciones y presión sobre el recolector de basura.
 3. **`ventasPorCiudadM` y `ventasDelDia` — medio.** Son lineales, pero materializan arreglos de resultados de hasta n elementos.
 4. **`topProductosPorValor` — medio, condicionado al catálogo.** Con los cinco productos fijos, el costo es lineal. Si los productos distintos aumentan junto con n, el ordenamiento puede pasar a O(n log n), además del espacio para grupos y arreglos.
@@ -82,11 +86,6 @@ Ordenados de mayor a menor riesgo para conjuntos grandes:
 
 El criterio combina la tasa de crecimiento temporal, el tiempo medido/proyectado y la memoria auxiliar que puede crecer con n; no compara solamente milisegundos de una ejecución.
 
-## Plan de optimización
+## Optimización implementada
 
-La función de mayor riesgo es `clientesRecurrentes`.
-
-- **Trabajo repetido:** para cada venta vuelve a filtrar todas las ventas para contar cuántas veces aparece el cliente. También consulta `recurrentes.includes` para evitar repetir clientes en el resultado.
-- **Información reutilizable:** en una primera pasada se puede guardar en un `Map` el conteo de compras por cliente. En una segunda pasada se puede consultar ese conteo y usar un `Set` para no agregar dos veces un cliente recurrente, manteniendo el orden de primera aparición.
-- **Resultado esperado:** reducir el tiempo de O(n²) a O(n), usando O(n) espacio adicional para frecuencias y clientes ya agregados.
-- **Alcance:** es una propuesta para el siguiente cambio; esta versión solo documenta la mejora y no modifica la implementación.
+Se añadieron `clientesRecurrentesSet`, que conserva clientes vistos y recurrentes en conjuntos, y `comprasPorCliente`, que construye un mapa de frecuencias usado por `clientesRecurrentesMap`. Ambas alternativas reducen el tiempo esperado a O(n), a cambio de O(u) espacio adicional. La bitácora registra la metodología, ejemplos de borde, verificación y tabla de mediciones para 1.000, 10.000 y 100.000 ventas. Las medianas de tres ejecuciones se obtienen con `node src/medirRecurrentes.js`; la versión original se omite en 100.000 ventas por su costo cuadrático.

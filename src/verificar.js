@@ -11,6 +11,9 @@ const {
   ticketPromedio,
   ventasDelDia,
   clientesRecurrentes,
+  clientesRecurrentesSet,
+  comprasPorCliente,
+  clientesRecurrentesMap,
   totalCiudadCadena,
   totalCiudadUnaPasada
 } = require("./analitica.js");
@@ -33,6 +36,21 @@ function mostrarResultado(nombre, coincide) {
   if (!coincide) {
     process.exitCode = 1;
   }
+}
+
+function ordenarClientes(clientes) {
+  return [...clientes].sort();
+}
+
+function coincidenClientesRecurrentes(ventas) {
+  const original = ordenarClientes(clientesRecurrentes(ventas));
+  const conSet = ordenarClientes(clientesRecurrentesSet(ventas));
+  const conMap = ordenarClientes(clientesRecurrentesMap(ventas));
+
+  return (
+    JSON.stringify(original) === JSON.stringify(conSet) &&
+    JSON.stringify(original) === JSON.stringify(conMap)
+  );
 }
 
 for (const [indicador, resultadoCiclo, resultadoMetodos] of comparaciones) {
@@ -60,7 +78,37 @@ mostrarResultado(
 
 mostrarResultado(
   "Clientes recurrentes del Día 1",
-  JSON.stringify(clientesRecurrentes(ventas)) === JSON.stringify(["C01", "C02", "C03"])
+  coincidenClientesRecurrentes(ventas) &&
+    JSON.stringify(ordenarClientes(clientesRecurrentes(ventas))) ===
+      JSON.stringify(["C01", "C02", "C03"])
+);
+
+mostrarResultado(
+  "Clientes recurrentes con ventas generadas (5.000)",
+  coincidenClientesRecurrentes(generarVentas(5000))
+);
+
+mostrarResultado(
+  "Clientes recurrentes con arreglo vacío",
+  coincidenClientesRecurrentes([])
+);
+
+mostrarResultado(
+  "Clientes recurrentes con una sola compra",
+  coincidenClientesRecurrentes([{ cliente: "C01" }])
+);
+
+const comprasEjemplo = comprasPorCliente([
+  { cliente: "C01" },
+  { cliente: "C02" },
+  { cliente: "C01" },
+  { cliente: "C01" }
+]);
+mostrarResultado(
+  "Conteo de compras por cliente",
+  comprasEjemplo.get("C01") === 3 &&
+    comprasEjemplo.get("C02") === 1 &&
+    comprasEjemplo.size === 2
 );
 
 mostrarResultado(
