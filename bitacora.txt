@@ -530,3 +530,29 @@ Resultado: Huila + Sierra = 87.000 COP. Para 140.000 COP devuelve Sierra + Prens
 
 La pasada de dos punteros cuesta O(r) después de ordenar, pero la ordenación de r productos cuesta O(r log r), por lo que la complejidad total es O(r log r) y la copia ordenada usa O(r) espacio.
 
+======================================================================
+CIERRE DE SEMANA: MINI RETOS Y ESTRATEGIA DE RESOLUCIÓN
+======================================================================
+
+En cada reto seguí el mismo método: entender entradas, salidas y restricciones; definir ejemplos normales y casos borde; resolver primero la versión directa cuando correspondía; estimar tiempo y memoria; optimizar reutilizando información; y verificar las salidas antes de medir.
+
+| MiniReto | Qué construí | Estrategia aplicada |
+|---|---|---|
+| Indicadores y casos borde | Total vendido, unidades, ventas por ciudad, venta mayor y ticket promedio. | Definí resultados para arreglos vacíos y ventas sin unidades; usé recorridos y acumuladores. |
+| Métodos de arreglo y agrupaciones | Versiones con `map`, `filter` y `reduce`, agrupaciones por ciudad y producto, y top de productos. | Normalicé las claves y comparé la composición de métodos con recorridos de agrupación. |
+| Reporte y ventas por día | Reporte de consola, filtro por fecha y resúmenes diarios. | Reutilicé funciones del motor; protegí el promedio del día sin ventas y normalicé ciudades antes de agrupar. |
+| Predicción de complejidad | Conteo de visitas y comparaciones para funciones lineales y acceso constante. | Predije el crecimiento al multiplicar n por diez y luego lo comprobé con conteos medidos. |
+| Costo temporal y espacial por ciudad | Comparación entre encadenamiento de arreglos y una pasada. | Conservé la misma salida, pero acumulé directamente para evitar recorridos y arreglos intermedios. |
+| Clientes recurrentes | Versión original, detección con `Set` y conteos con `Map`. | Partí de la búsqueda repetida O(n²); reemplacé los recorridos por consultas de conjuntos/mapas O(n) esperado, usando O(u) memoria. |
+| Catálogo, combos y frecuencias | Catálogo de objetos, combo por suma, producto estrella por ciudad y primer cliente único. | Comparé pares como referencia; optimicé el complemento con `Map`, conté frecuencias en mapas y conservé el orden original para el primer único. |
+| Ventana deslizante y par más cercano | Máxima suma de k días y mejor pareja bajo presupuesto. | Reutilicé la suma anterior al desplazar la ventana; ordené una copia y moví dos punteros según el presupuesto. |
+| Integración y lanzamiento v1.0 | Reporte con algoritmos optimizados, selector Día 1/n, documentación de producto y medición comparativa. | Integré funciones reutilizables, mantuve la impresión fuera del cronómetro y validé las dos formas de ejecución. |
+
+### Verificación y resultado final
+
+Las versiones equivalentes se compararon con los datos del Día 1 y con conjuntos generados; cuando el orden no forma parte del resultado, se ordenaron copias antes de comparar. También se probaron entradas vacías, ausencia de solución, días sin ventas y empates donde aplicaba. Las mediciones se realizaron con los datos generados fuera del cronómetro.
+
+El reporte v1.0 conserva el resumen general y agrega clientes recurrentes, producto estrella por ciudad, combo sugerido, cliente para cupón y mejor semana. Acepta los datos reales por defecto o n ventas generadas con `node src/reporte.js n`. El benchmark de reporte mide mediana de tres ejecuciones en Node.js v26.13.0, sin generación ni escritura a terminal: con 10.000 ventas, v0.1 tardó 3,86 ms y v1.0 6,97 ms; con 100.000, 33,16 ms y 54,57 ms, respectivamente. La diferencia se debe a las secciones analíticas añadidas.
+
+Las complejidades, mediciones, proyecciones y el intercambio entre tiempo y memoria quedan reunidos en `RENDIMIENTO.md`. El `README.md` describe el producto, sus comandos, las preguntas que responde y la estructura de archivos.
+

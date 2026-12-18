@@ -8,7 +8,7 @@ Para la proyección se supone el mismo catálogo fijo del generador (cuatro ciud
 
 ## Funciones del motor
 
-`n` es la cantidad de registros (ventas o días), `m` el número de coincidencias, `p` el número de productos distintos por grupo, `r` la cantidad de productos del catálogo, `k` el tamaño de la ventana o del resultado top, y `s` el largo de una cadena.
+`n` es la cantidad de registros (ventas o días), `m` el número de coincidencias, `p` el número de productos distintos por grupo, `r` la cantidad de productos del catálogo, `k` el tamaño de la ventana o del resultado top, `s` el largo de una cadena, `d` el número de fechas distintas y `L` la cantidad de días del intervalo construido.
 
 | Función | Qué hace | Complejidad temporal | Complejidad espacial | Justificación | Operaciones/tiempo con 10.000 ventas |
 |---|---|---:|---:|---|---:|
@@ -42,6 +42,10 @@ Para la proyección se supone el mismo catálogo fijo del generador (cuatro ciud
 | `mejorSemanaBruta` | Suma desde cero cada ventana contigua de k días. | O((n-k+1)k), O(nk) | O(1) | Vuelve a sumar k totales por cada inicio posible. | 100.000 días, k=7: 1,21 ms (mediana de 3) |
 | `mejorSemana` | Actualiza una suma con el día que entra y el que sale. | O(n) | O(1) | Calcula la primera ventana y luego hace una actualización constante por día. | 100.000 días, k=7: 0,35 ms (mediana de 3) |
 | `parMasCercano` | Ordena una copia del catálogo y recorre con dos punteros. | O(r log r) | O(r) | Ordenar cuesta O(r log r); el recorrido de dos punteros agrega O(r). | Catálogo de r productos; no medido |
+| `generarDias` | Genera días con totales aleatorios. | O(n) | O(n) | Crea un objeto por día generado. | Incluido fuera del cronómetro |
+| `construirDias` | Agrupa ventas por fecha y completa el intervalo para la ventana semanal. | O(n + d log d + L) | O(d + L) | Agrega ventas, ordena fechas distintas y materializa los días del intervalo. | Parte de `formatearReporte` |
+| `seleccionarVentas` | Elige el Día 1 o genera n ventas según el argumento CLI. | O(n) | O(n) | O(1) en modo Día 1; la generación domina en modo n. | Incluido fuera del cronómetro |
+| `formatearReporte` | Calcula y formatea las secciones del reporte v1.0. | O(n + d log d + L + c log c + p log p) esperado | O(n + L) | Ejecuta los análisis, ordena las secciones y construye el texto. | Comparación de reporte abajo |
 | `topProductosPorValor` | Agrupa ingresos por producto, ordena y devuelve los primeros k. | O(n + p log p) | O(n) | Filtra y agrupa; después ordena p grupos. Con el catálogo fijo actual p≤5, el tiempo es O(n); si p puede crecer hasta n, es O(n log n). | 10.000 ventas, 5 productos: 1,316 ms |
 
 En las funciones instrumentadas, c representa ciudades distintas (c≤n). `r` es la cantidad de productos del catálogo; `u` es la cantidad de clientes distintos. El espacio del contador pasado por argumento pertenece a quien llama y no se suma al espacio auxiliar de la función.
@@ -76,7 +80,8 @@ Estimación para procesar 1.000.000 de ventas, calculada a partir de las medicio
 | `clientesRecurrentesSet` | ≈72 ms | O(n) esperado, 10× la mediana de 100.000 ventas; espacio O(u). |
 | `comprasPorCliente` + `clientesRecurrentesMap` | ≈83 ms | O(n) esperado, 10× la mediana de 100.000 ventas; espacio O(u). |
 | `topProductosPorValor` | ≈131,6 ms | 100× si se mantiene el catálogo de cinco productos. Si p crece con n, puede acercarse a 197 ms por el ordenamiento O(n log n). |
-| Reporte general completo | ≈1,05 s de cálculo | Suma aproximada de sus métricas con el generador y catálogo actuales; excluye generación e impresión. |
+| Reporte v0.1 | 33,16 ms para 100.000 ventas | Mediana de tres renderizados; generación y escritura a terminal excluidas. |
+| Reporte v1.0 | 54,57 ms para 100.000 ventas | Mediana de tres renderizados con las secciones nuevas; generación y escritura a terminal excluidas. |
 
 El reporte general estima: venta mayor, total, unidades y promedio; agrupaciones por ciudad y producto; top 3; y dos resúmenes diarios. Con un millón de ventas, el caso es viable en estas funciones lineales, pero no se recomienda calcular clientes recurrentes con el algoritmo actual.
 
@@ -96,3 +101,20 @@ El criterio combina la tasa de crecimiento temporal, el tiempo medido/proyectado
 ## Optimización implementada
 
 Se añadieron `clientesRecurrentesSet`, que conserva clientes vistos y recurrentes en conjuntos, y `comprasPorCliente`, que construye un mapa de frecuencias usado por `clientesRecurrentesMap`. Ambas alternativas reducen el tiempo esperado a O(n), a cambio de O(u) espacio adicional. La bitácora registra la metodología, ejemplos de borde, verificación y tabla de mediciones para 1.000, 10.000 y 100.000 ventas. Las medianas de tres ejecuciones se obtienen con `node src/medirRecurrentes.js`; la versión original se omite en 100.000 ventas por su costo cuadrático.
+
+## Comparación de reportes v0.1 y v1.0
+
+v0.1 corresponde al reporte del commit `3e29144` (resumen general, ciudad, productos y dos resúmenes diarios). v1.0 incluye además clientes recurrentes, producto estrella por ciudad, combo sugerido, cliente para cupón y mejor semana.
+
+Se usaron los mismos arreglos generados para ambas versiones. La tabla muestra la mediana de tres ejecuciones de los cálculos y el formateo del texto; generación de ventas y escritura en terminal quedan fuera del cronómetro. Para repetir:
+
+```bash
+node src/medirReportes.js
+```
+
+| Ventas | Reporte v0.1 | Reporte v1.0 |
+|---:|---:|---:|
+| 10.000 | 3,86 ms | 6,97 ms |
+| 100.000 | 33,16 ms | 54,57 ms |
+
+El reporte v1.0 tarda más por sus análisis adicionales, pero las implementaciones optimizadas mantienen el procesamiento de 100.000 ventas por debajo de 60 ms en esta medición. Los tiempos dependen del equipo y de los datos aleatorios.
