@@ -336,6 +336,82 @@ function primerClienteUnico(ventas) {
   return null;
 }
 
+function parMasCercano(precios, presupuesto) {
+  const ordenados = [...precios].sort((a, b) => a.precio - b.precio);
+  let izquierda = 0;
+  let derecha = ordenados.length - 1;
+  let mejorPar = null;
+  let mejorSuma = -Infinity;
+
+  while (izquierda < derecha) {
+    const suma = ordenados[izquierda].precio + ordenados[derecha].precio;
+
+    if (suma > presupuesto) {
+      derecha -= 1;
+    } else {
+      if (suma > mejorSuma) {
+        mejorSuma = suma;
+        mejorPar = [ordenados[izquierda], ordenados[derecha]];
+      }
+
+      izquierda += 1;
+    }
+  }
+
+  return mejorPar;
+}
+
+function validarVentanaDias(dias, k) {
+  if (!Array.isArray(dias) || !Number.isInteger(k) || k < 1 || k > dias.length) {
+    throw new RangeError("k debe ser un entero entre 1 y la cantidad de días");
+  }
+}
+
+function mejorSemanaBruta(dias, k) {
+  validarVentanaDias(dias, k);
+
+  let mejorTotal = -Infinity;
+  let mejorInicio = 0;
+
+  for (let inicio = 0; inicio <= dias.length - k; inicio += 1) {
+    let total = 0;
+
+    for (let desplazamiento = 0; desplazamiento < k; desplazamiento += 1) {
+      total += dias[inicio + desplazamiento].total;
+    }
+
+    if (total > mejorTotal) {
+      mejorTotal = total;
+      mejorInicio = inicio;
+    }
+  }
+
+  return { total: mejorTotal, fechaInicio: dias[mejorInicio].fecha };
+}
+
+function mejorSemana(dias, k) {
+  validarVentanaDias(dias, k);
+
+  let total = 0;
+  for (let indice = 0; indice < k; indice += 1) {
+    total += dias[indice].total;
+  }
+
+  let mejorTotal = total;
+  let mejorInicio = 0;
+
+  for (let entra = k; entra < dias.length; entra += 1) {
+    total += dias[entra].total - dias[entra - k].total;
+
+    if (total > mejorTotal) {
+      mejorTotal = total;
+      mejorInicio = entra - k + 1;
+    }
+  }
+
+  return { total: mejorTotal, fechaInicio: dias[mejorInicio].fecha };
+}
+
 function topProductosPorValor(ventas, k) {
   const totales = ventas
     .filter((venta) => venta.cantidad > 0)
@@ -379,7 +455,10 @@ module.exports = {
   comboRegaloFuerzaBruta,
   comboRegalo,
   productoEstrellaPorCiudad,
-  primerClienteUnico
+  primerClienteUnico,
+  parMasCercano,
+  mejorSemanaBruta,
+  mejorSemana
 };
 
 if (require.main === module) {

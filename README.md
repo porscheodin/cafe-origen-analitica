@@ -35,6 +35,12 @@ Para comparar el tiempo de las versiones original, `Set` y `Map` al buscar clien
 node src/medirRecurrentes.js
 ```
 
+Para comparar fuerza bruta y ventana deslizante con 100.000 días:
+
+```bash
+node src/medirSemanas.js
+```
+
 El informe [RENDIMIENTO.md](./RENDIMIENTO.md) resume las complejidades, mediciones con distintos tamaños, proyecciones para un millón de ventas y riesgos.
 
 ## Preguntas que responde
@@ -51,3 +57,5 @@ El informe [RENDIMIENTO.md](./RENDIMIENTO.md) resume las complejidades, medicion
 - ¿Qué dos productos forman un combo con un presupuesto dado?
 - ¿Cuál es el producto más frecuente en cada ciudad?
 - ¿Cuál es el primer cliente que aparece una sola vez en el historial?
+- ¿Cuál es la ventana de k días con mayores ventas?
+- ¿Qué par de productos suma lo más cerca posible del presupuesto sin excederlo?

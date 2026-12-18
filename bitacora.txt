@@ -475,3 +475,58 @@ Primer cliente único
 
 Verificación: `node src/verificar.js` comprueba ambas versiones de combo para 87.000, 61.000 y 50.000 COP, los productos estrella, empates, ventas vacías y cliente único/no único.
 
+======================================================================
+RETO: VENTANA DESLIZANTE Y PAR MÁS CERCANO
+======================================================================
+
+Mejor semana: entender el problema
+
+- Entrada: arreglo ordenado por fecha de objetos `{ fecha, total }` y tamaño de ventana `k`.
+- Salida: objeto `{ total, fechaInicio }` con la suma máxima de k días contiguos y la fecha inicial.
+- Restricciones: k debe ser un entero entre 1 y la cantidad de días; en caso de empate se conserva la primera ventana. Las funciones no modifican el arreglo.
+
+La fuerza bruta `mejorSemanaBruta` recorre cada inicio posible y suma sus k días desde cero. Para n días, su tiempo es O((n-k+1)k), equivalente a O(nk) en el caso general, y usa O(1) espacio auxiliar.
+
+La versión `mejorSemana` suma primero los k días iniciales. Después desplaza la ventana sumando el día que entra y restando el que sale; así cada paso cuesta O(1), el tiempo total es O(n) y el espacio auxiliar es O(1).
+
+Traza de las tres primeras posiciones (datos de septiembre, k = 3)
+
+Los totales diarios del 1 al 6 de septiembre son 110.000, 137.000, 187.000, 120.000, 258.000 y 173.000 COP.
+
+| Posición | Ventana | Cálculo | Total |
+|---:|---|---|---:|
+| 1 | 1–3 sep. | 110.000 + 137.000 + 187.000 | 434.000 |
+| 2 | 2–4 sep. | 434.000 + 120.000 (entra) − 110.000 (sale) | 444.000 |
+| 3 | 3–5 sep. | 444.000 + 258.000 (entra) − 137.000 (sale) | 565.000 |
+
+El máximo de septiembre es 565.000 COP y comienza el 2026-09-03. Las dos versiones devuelven el mismo total y fecha.
+
+Comparación con 100.000 días aleatorios
+
+`generarDias(100000)` genera los registros antes de iniciar el cronómetro. Con k = 7, se comparan las salidas y se mide la mediana de tres ejecuciones, sin incluir la generación:
+
+| n | k | Fuerza bruta | Ventana deslizante |
+|---:|---:|---:|---:|
+| 100.000 | 7 | 1,21 ms | 0,35 ms |
+
+La verificación confirma que ambas versiones coinciden en los datos de septiembre y en los 100.000 días generados.
+
+Par más cercano al presupuesto
+
+`parMasCercano(precios, presupuesto)` recibe productos `{ producto, precio }`, ordena una copia ascendentemente y usa dos punteros, uno al menor y otro al mayor precio. Si la suma excede el presupuesto, mueve el puntero derecho; si cabe, guarda el par cuando mejora la suma y mueve el izquierdo. Devuelve los dos productos de mayor suma que no supera el presupuesto, o `null` si no existe pareja. No modifica el catálogo.
+
+Traza para 100.000 COP
+
+Precios ordenados: Nariño 26.000, Huila 42.000, Sierra 45.000, Prensa 95.000, Molino 120.000.
+
+| Izquierda | Derecha | Suma | Decisión |
+|---|---|---:|---|
+| Nariño 26.000 | Molino 120.000 | 146.000 | Excede: mover derecha a Prensa. |
+| Nariño 26.000 | Prensa 95.000 | 121.000 | Excede: mover derecha a Sierra. |
+| Nariño 26.000 | Sierra 45.000 | 71.000 | Guardar; mover izquierda a Huila. |
+| Huila 42.000 | Sierra 45.000 | 87.000 | Mejora; mover izquierda. Fin de pares. |
+
+Resultado: Huila + Sierra = 87.000 COP. Para 140.000 COP devuelve Sierra + Prensa, que suman exactamente el presupuesto; para 40.000 COP no hay dos productos que quepan y devuelve `null`.
+
+La pasada de dos punteros cuesta O(r) después de ordenar, pero la ordenación de r productos cuesta O(r log r), por lo que la complejidad total es O(r log r) y la copia ordenada usa O(r) espacio.
+

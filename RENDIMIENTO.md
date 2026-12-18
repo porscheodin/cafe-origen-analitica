@@ -8,7 +8,7 @@ Para la proyección se supone el mismo catálogo fijo del generador (cuatro ciud
 
 ## Funciones del motor
 
-`n` es el número de ventas, `m` el número de coincidencias, `p` el número de productos distintos y `k` el largo de una cadena.
+`n` es la cantidad de registros (ventas o días), `m` el número de coincidencias, `p` el número de productos distintos por grupo, `r` la cantidad de productos del catálogo, `k` el tamaño de la ventana o del resultado top, y `s` el largo de una cadena.
 
 | Función | Qué hace | Complejidad temporal | Complejidad espacial | Justificación | Operaciones/tiempo con 10.000 ventas |
 |---|---|---:|---:|---|---:|
@@ -17,7 +17,7 @@ Para la proyección se supone el mismo catálogo fijo del generador (cuatro ciud
 | `unidadesVendidas` | Suma las cantidades. | O(n) | O(1) | Un recorrido y un acumulador. | 10.000 visitas: 0,487 ms |
 | `ventaMayor` | Devuelve el registro de mayor valor. | O(n) | O(1) | Compara cada venta contra el máximo guardado. | 10.000 visitas: 0,754 ms |
 | `ticketPromedio` | Divide el valor total entre las ventas con cantidad positiva. | O(n) | O(1) | Un recorrido, total y conteo. | 10.000 visitas: 1,078 ms |
-| `normalizarTexto` | Quita espacios externos y convierte el texto a minúsculas. | O(k) | O(k) | `trim`/`toLowerCase` procesan la cadena; k está acotado para nombres del catálogo. | 10.000 ciudades normalizadas: 0,806 ms (cuerpo de la función) |
+| `normalizarTexto` | Quita espacios externos y convierte el texto a minúsculas. | O(s) | O(s) | `trim`/`toLowerCase` procesan la cadena; s está acotado para nombres del catálogo. | 10.000 ciudades normalizadas: 0,806 ms (cuerpo de la función) |
 | `ventasPorCiudad` | Devuelve el total de una ciudad; delega en la pasada única. | O(n) | O(1) | Revisa todas las ventas y conserva solo un acumulador. | 10.000 ventas: 0,301 ms |
 | `totalCiudadUnaPasada` | Calcula el total de una ciudad con `for...of`. | O(n) | O(1) | Un recorrido, ciudad buscada y total; no crea arreglos. | 10.000 visitas: 0,366 ms |
 | `totalCiudadCadena` | Calcula el total con `map`, `filter`, `map` y `reduce`. | O(n) | O(n) | Hasta cuatro recorridos lineales; tres arreglos intermedios. El segundo `map` y `reduce` recorren m coincidencias. | 10.000 ventas: 1,187 ms |
@@ -39,6 +39,9 @@ Para la proyección se supone el mismo catálogo fijo del generador (cuatro ciud
 | `comboRegalo` | Busca un complemento de precio con un `Map`. | O(r) esperado | O(r) | Una pasada por r productos y almacenamiento de precios vistos. | No medido |
 | `productoEstrellaPorCiudad` | Cuenta productos por ciudad con mapas anidados y devuelve el más frecuente. | O(n) esperado | O(n) | Una visita por venta; almacena frecuencias de ciudades y productos. | No medido |
 | `primerClienteUnico` | Devuelve el primer cliente cuya frecuencia es uno. | O(n) esperado | O(u) | Cuenta en un `Map` y vuelve a recorrer las ventas respetando su orden. | No medido |
+| `mejorSemanaBruta` | Suma desde cero cada ventana contigua de k días. | O((n-k+1)k), O(nk) | O(1) | Vuelve a sumar k totales por cada inicio posible. | 100.000 días, k=7: 1,21 ms (mediana de 3) |
+| `mejorSemana` | Actualiza una suma con el día que entra y el que sale. | O(n) | O(1) | Calcula la primera ventana y luego hace una actualización constante por día. | 100.000 días, k=7: 0,35 ms (mediana de 3) |
+| `parMasCercano` | Ordena una copia del catálogo y recorre con dos punteros. | O(r log r) | O(r) | Ordenar cuesta O(r log r); el recorrido de dos punteros agrega O(r). | Catálogo de r productos; no medido |
 | `topProductosPorValor` | Agrupa ingresos por producto, ordena y devuelve los primeros k. | O(n + p log p) | O(n) | Filtra y agrupa; después ordena p grupos. Con el catálogo fijo actual p≤5, el tiempo es O(n); si p puede crecer hasta n, es O(n log n). | 10.000 ventas, 5 productos: 1,316 ms |
 
 En las funciones instrumentadas, c representa ciudades distintas (c≤n). `r` es la cantidad de productos del catálogo; `u` es la cantidad de clientes distintos. El espacio del contador pasado por argumento pertenece a quien llama y no se suma al espacio auxiliar de la función.

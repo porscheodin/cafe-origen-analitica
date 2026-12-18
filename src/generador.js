@@ -31,4 +31,21 @@ function generarVentas(n) {
   return ventas;
 }
 
-module.exports = { generarVentas };
+function generarDias(n) {
+  if (!Number.isInteger(n) || n < 0) {
+    throw new RangeError("n debe ser un entero no negativo");
+  }
+
+  const dias = [];
+
+  for (let indice = 0; indice < n; indice += 1) {
+    dias.push({
+      fecha: `Día ${indice + 1}`,
+      total: Math.floor(Math.random() * 500001)
+    });
+  }
+
+  return dias;
+}
+
+module.exports = { generarVentas, generarDias };
